@@ -20,6 +20,7 @@ function Tracking() {
   const { id } = Route.useParams();
   const [orders, setOrders] = useState<Order[]>();
   const [error, setError] = useState("");
+  const [live, setLive] = useState(false);
 
   const load = useCallback(() => {
     fetchMyOrders().then((o) => { setOrders(o); setError(""); }, () => setError("Sem conexão com a loja. Tentando de novo…"));
@@ -31,7 +32,12 @@ function Tracking() {
     const timer = setInterval(load, 30_000);
     const { realtimeUrl: url, realtimeKey: key } = STORE_CONFIG;
     const client = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
-    savedKeys().forEach((k) => client?.channel(`pedido:${k}`).on("broadcast", { event: "status" }, load).subscribe());
+    let on = 0;
+    savedKeys().forEach((k) => client?.channel(`pedido:${k}`).on("broadcast", { event: "status" }, load).subscribe((s) => {
+      if (s === "SUBSCRIBED") on++;
+      else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") on = Math.max(0, on - 1);
+      setLive(on > 0);
+    }));
     return () => { clearInterval(timer); void client?.removeAllChannels(); };
   }, [load]);
 
@@ -41,7 +47,7 @@ function Tracking() {
     <StoreLayout>
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6">
         <div className="py-4 relative flex items-center">
-          <h1 className="text-4xl uppercase text-primary">Meus pedidos</h1>
+        <h1 className="text-4xl uppercase text-primary">Meus pedidos</h1>
           <Mascot version="happy" className="h-28 w-28 absolute right-0" />            
         </div>
         {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}

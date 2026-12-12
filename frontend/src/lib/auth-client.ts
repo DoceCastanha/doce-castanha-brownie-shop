@@ -88,3 +88,33 @@ export function recurso<Tipo extends { id: string }, Entrada = Omit<Tipo, 'id'>>
 //   await verificarCodigo('voce@exemplo.com', '123456');
 //   const lista = await tarefas.listar();
 //   try { await tarefas.criar({ ... }); } catch (e) { if (e instanceof ApiError) mostrar(e.message, e.detalhes); }
+
+/** Reduz a foto no navegador (até 1000 px, JPEG) e envia ao backend. Devolve a URL pública. */
+export async function enviarImagem(arquivo: File): Promise<string> {
+  const t = getToken();
+  if (!t) throw new ApiError(401, 'Faça login para continuar.');
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(arquivo); } catch { throw new ApiError(400, 'Não foi possível ler essa imagem. Use JPG, PNG ou WebP.'); }
+  const esc = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * esc);
+  canvas.height = Math.round(bmp.height * esc);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fff'; // PNG transparente vira fundo branco no JPEG
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85));
+  if (!blob) throw new ApiError(400, 'Não foi possível preparar a imagem.');
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/admin/imagens`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg', Authorization: `Bearer ${t}` }, body: blob });
+  } catch {
+    throw new ApiError(0, 'Não foi possível falar com o servidor. Verifique sua conexão.');
+  }
+  const corpo = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 401) { sair(); window.dispatchEvent(new Event(SESSAO_EXPIRADA)); }
+    throw new ApiError(res.status, corpo?.erro ?? 'Falha ao enviar a imagem.');
+  }
+  return corpo.url as string;
+}

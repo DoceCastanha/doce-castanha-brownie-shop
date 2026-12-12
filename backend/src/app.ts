@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import type { Config } from './config/env';
 import { createApiRouter } from './routes';
 import { createCatalogoRouter } from './routes/catalogo';
+import { createImagensRouter } from './routes/imagens';
 import { createPedidosRouter } from './routes/pedidos';
 import { produtosNoSupabase, supabaseAtivo } from './services/supabase';
 import { createCatalogo, publicarAoGravar } from './services/catalogo';
@@ -72,6 +73,7 @@ export function createApp(config: Config, services?: Services, resources: AnyRes
 
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', createCatalogoRouter(s.auth, s.catalogo));
+  app.use('/api', createImagensRouter(s.auth));
   app.use('/api', createPedidosRouter(s.auth, s.catalogo, s.colecoes.produtos));
   app.use('/api', createApiRouter({
     auth: s.auth, codes: s.codes, mailer: s.mailer, colecoes: s.colecoes, resources,

@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import { useEffect } from "react";
+import { ImageUp, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { brandButton } from "@/components/brand/BrandButton";
 import { ChoiceGroup, Field, SelectInput, TextArea, TextInput } from "@/components/brand/Field";
+import { toast } from "sonner";
+import { enviarImagem } from "@/lib/auth-client";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CATEGORIES } from "@/data/products";
 import { productFormSchema, type ProductFormValues } from "@/data/productForm";
@@ -26,6 +28,15 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
   }, [open, product, reset]);
 
   const image = watch("image");
+  const [sending, setSending] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const onFile = async (file?: File) => {
+    if (!file) return;
+    setSending(true);
+    try { setValue("image", await enviarImagem(file), { shouldValidate: true }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível enviar a imagem"); }
+    finally { setSending(false); if (fileRef.current) fileRef.current.value = ""; }
+  };
   const status = watch("status");
 
   return (
@@ -48,8 +59,12 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
               </Field>
             </div>
             <Field label="Descrição *" error={errors.description?.message}><TextArea {...register("description")} /></Field>
-            <Field label="Imagem (URL) *" error={errors.image?.message} hint="Cole o link (https) da foto.">
+            <Field label="Imagem *" error={errors.image?.message} hint="Envie uma foto do computador ou cole um link (https).">
               <TextInput value={image} onChange={(e) => setValue("image", e.target.value, { shouldValidate: true })} placeholder="https://…" />
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={(e) => void onFile(e.target.files?.[0])} />
+              <button type="button" disabled={sending} onClick={() => fileRef.current?.click()} className={brandButton({ variant: "cream", size: "sm", className: "mt-3" })}>
+                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />} {sending ? "Enviando…" : "Enviar do computador"}
+              </button>
             </Field>
             <div>
               <span className="mb-1.5 block font-display text-xs uppercase text-primary">Disponibilidade</span>
