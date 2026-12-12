@@ -13,6 +13,16 @@
       "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=80",
       "gallery": [],
       "status": "disponivel"
+    },
+    {
+      "id": "ea8b77ce-acbe-44ea-a458-9414b1298620",
+      "name": "Brownietone",
+      "description": "E se existisse uma fusão entre brownie e chocotone?\n\nQue bom que existe! Nosso famoso brownietone possui vários sabores, cada uma melhor que o outro!",
+      "price": 20,
+      "category": "especiais",
+      "image": "https://portal6.com.br/wp-content/uploads/2024/11/WhatsApp-Image-2024-11-13-at-19.34.43.jpeg",
+      "gallery": [],
+      "status": "disponivel"
     }
   ]
 }
