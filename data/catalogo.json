@@ -7,10 +7,10 @@
     {
       "id": "14ce9b04-a943-4758-bbe8-d2a4a16eeca2",
       "name": "THE ORIGINAL",
-      "description": "Este é o nosso famoso brownie tradicional, clássico, uma delícia!",
-      "price": 1,
+      "description": "O irresistível Brownie Doce Castanha, cuidadosamente embalado em uma caixinha de Natal, é o presente perfeito para espalhar carinho e sabor nesta data tão especial",
+      "price": 14,
       "category": "classicos",
-      "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=80",
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/2d65c780-6ba6-48d5-b1a7-0052afe2655e.jpg",
       "gallery": [],
       "status": "disponivel"
     }
