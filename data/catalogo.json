@@ -1,6 +1,6 @@
 {
   "loja": {
-    "isOpen": true,
+    "isOpen": false,
     "theme": "natal"
   },
   "produtos": [
