@@ -13,6 +13,16 @@
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/2d65c780-6ba6-48d5-b1a7-0052afe2655e.jpg",
       "gallery": [],
       "status": "disponivel"
+    },
+    {
+      "id": "ea8b77ce-acbe-44ea-a458-9414b1298620",
+      "name": "Brownietone Clássico",
+      "description": "Nosso Browniettone é feito para compartilhar momentos, surpreender no amigo secreto ou simplesmente dar aquele presente a si mesmo.",
+      "price": 28,
+      "category": "especiais",
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/08c098dd-1330-4b25-89be-d84db2b01ff6.jpg",
+      "gallery": [],
+      "status": "disponivel"
     }
   ]
 }
