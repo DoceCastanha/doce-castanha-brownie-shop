@@ -6,9 +6,9 @@
   "produtos": [
     {
       "id": "14ce9b04-a943-4758-bbe8-d2a4a16eeca2",
-      "name": "Brownie Tradicional",
+      "name": "THE ORIGINAL",
       "description": "Este é o nosso famoso brownie tradicional, clássico, uma delícia!",
-      "price": 10,
+      "price": 1,
       "category": "classicos",
       "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=80",
       "gallery": [],
