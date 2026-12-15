@@ -54,7 +54,7 @@
           "id": "98e138d0-e859-465d-ad7b-0ceec826b31c",
           "name": "Brigadeiro Tradicional",
           "images": [],
-          "status": "disponivel",
+          "status": "esgotado",
           "extraPrice": 0,
           "description": ""
         },
@@ -62,7 +62,7 @@
           "id": "5f97b9b8-2e18-46ae-83b9-9991818908b4",
           "name": "Brigadeiro de Pistache",
           "images": [],
-          "status": "disponivel",
+          "status": "esgotado",
           "extraPrice": 0,
           "description": ""
         }
