@@ -23,7 +23,6 @@
       "description": "Nosso Browniettone é feito para compartilhar momentos, surpreender no amigo secreto ou simplesmente dar aquele presente a si mesmo.",
       "price": 28,
       "categories": [
-        "especiais",
         "classicos"
       ],
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/08c098dd-1330-4b25-89be-d84db2b01ff6.jpg",
