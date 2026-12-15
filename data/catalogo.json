@@ -6,23 +6,42 @@
   "produtos": [
     {
       "id": "14ce9b04-a943-4758-bbe8-d2a4a16eeca2",
-      "name": "Brownie Tradicional",
-      "description": "Este é o nosso famoso brownie tradicional, clássico, uma delícia!",
-      "price": 9,
-      "category": "classicos",
-      "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=80",
+      "name": "THE ORIGINAL",
+      "description": "O irresistível Brownie Doce Castanha, cuidadosamente embalado em uma caixinha de Natal, é o presente perfeito para espalhar carinho e sabor nesta data tão especial",
+      "price": 14,
+      "categories": [
+        "classicos"
+      ],
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/2d65c780-6ba6-48d5-b1a7-0052afe2655e.jpg",
       "gallery": [],
-      "status": "disponivel"
+      "status": "disponivel",
+      "options": []
     },
     {
       "id": "ea8b77ce-acbe-44ea-a458-9414b1298620",
-      "name": "Brownietone",
-      "description": "E se existisse uma fusão entre brownie e chocotone?\n\nQue bom que existe! Nosso famoso brownietone possui vários sabores, cada uma melhor que o outro!",
-      "price": 20,
-      "category": "especiais",
-      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/1e908dc0-4e48-4743-a9d2-829945a73be3.jpg",
+      "name": "Brownietone Clássico",
+      "description": "Nosso Browniettone é feito para compartilhar momentos, surpreender no amigo secreto ou simplesmente dar aquele presente a si mesmo.",
+      "price": 28,
+      "categories": [
+        "especiais"
+      ],
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/08c098dd-1330-4b25-89be-d84db2b01ff6.jpg",
       "gallery": [],
-      "status": "disponivel"
+      "status": "disponivel",
+      "options": []
+    },
+    {
+      "id": "63ac8f42-9ad8-41fa-8990-d04e65aa1a74",
+      "name": "BROWNIETTONE SIGNATURE",
+      "description": "Já imaginou nosso Browniettone com aquele recheio caprichado de Brigadeiro, Nutella ou Pistache? Uma combinação de brownie e recheio que não tem erro. Perfeito pra presentear, dividir com quem você gosta (ou não dividir com ninguém).",
+      "price": 36,
+      "categories": [
+        "classicos"
+      ],
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/ce35c2eb-8452-48a8-a217-583f89945495.jpg",
+      "gallery": [],
+      "status": "disponivel",
+      "options": []
     }
   ]
 }
