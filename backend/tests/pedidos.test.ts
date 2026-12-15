@@ -11,3 +11,12 @@ test('pedido usa preço do banco, soma a taxa e recusa item esgotado ou preço a
   assert.throws(() => montarPedido(corpo, [{ ...p, status: 'esgotado' }]), /disponível/);
   assert.throws(() => montarPedido({ ...corpo, totalVisto: 10 }, [p]), /preços/);
 });
+
+test('opção soma o adicional e opção esgotada ou ausente é recusada', () => {
+  const com = { ...p, options: [{ id: 'o1', name: 'Nutella', extraPrice: 3, description: '', images: [], status: 'disponivel' }, { id: 'o2', name: 'Doce de leite', extraPrice: 2, description: '', images: [], status: 'esgotado' }] } as Produto;
+  const pedir = (optionId?: string) => ({ ...corpo, cliente: { ...corpo.cliente, method: 'retirada' }, itens: [{ productId: 'a', optionId, quantity: 1 }] });
+  assert.equal(montarPedido(pedir('o1'), [com]).items[0]?.name, 'Brownie — Nutella');
+  assert.equal(montarPedido(pedir('o1'), [com]).total, 15.9);
+  assert.throws(() => montarPedido(pedir('o2'), [com]), /não está mais disponível/);
+  assert.throws(() => montarPedido(pedir(), [com]), /Escolha uma opção/);
+});

@@ -6,7 +6,7 @@ import { Mascot } from "@/components/brand/Logo";
 import { QuantityControl } from "@/components/brand/QuantityControl";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { categoryLabel, formatPrice } from "@/data/products";
+import { categoryLabel, formatPrice, isSoldOut } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useProducts } from "@/store/products";
@@ -35,6 +35,7 @@ function ProductPage() {
   const product = products.find((p) => p.id === id);
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
+  const [optId, setOptId] = useState<string>();
   const [open, setOpen] = useState(false);
 
   if (!product) {
@@ -53,8 +54,13 @@ function ProductPage() {
     );
   }
 
-  const images = [product.image, ...product.gallery];
-  const main = images[active] ?? product.image;
+  const options = product.options;
+  const opt = options.find((o) => o.id === (optId ?? options.find((x) => x.status === "disponivel")?.id));
+  const soldOut = isSoldOut(product);
+  // As fotos acompanham a opção escolhida (se ela tiver fotos próprias).
+  const images = opt?.images.length ? opt.images : [product.image, ...product.gallery];
+  const main = images[active] ?? images[0] ?? product.image;
+  const price = product.price + (opt?.extraPrice ?? 0);
 
   return (
     <StoreLayout>
@@ -63,7 +69,7 @@ function ProductPage() {
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <div className="relative border-2 border-primary bg-white p-3 shadow-block-brown">
-              <img src={main} alt={product.name} className={cn("aspect-square w-full object-cover", product.status !== "disponivel" && "grayscale")} />
+              <img src={main} alt={product.name} className={cn("aspect-square w-full object-cover", soldOut && "grayscale")} />
             </div>
             <div className="mt-5 flex gap-3">
               {images.map((src, i) => (
@@ -76,18 +82,42 @@ function ProductPage() {
           </div>
           <div className="lg:pt-6">
             <span className="checker-sm inline-block h-3.5 w-24" aria-hidden />
-            <p className="mt-4 font-display text-sm uppercase text-secondary">{categoryLabel(product.category)}</p>
+            <p className="mt-4 font-display text-sm uppercase text-secondary">{product.categories.map(categoryLabel).join(" · ")}</p>
             <h1 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">{product.name}</h1>
-            <p className="mt-6 inline-block bg-primary px-4 py-2 font-display text-3xl text-primary-foreground">{formatPrice(product.price)}</p>
+            <p className="mt-6 inline-block bg-primary px-4 py-2 font-display text-3xl text-primary-foreground">{formatPrice(price)}</p>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">{product.description}</p>
-            {product.status === "disponivel" ? (
+            {options.length > 0 && !soldOut && (
+              <fieldset className="mt-8">
+                <legend className="font-display text-sm uppercase text-primary">Escolha a opção</legend>
+                <div role="radiogroup" className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {options.map((o) => {
+                    const off = o.status !== "disponivel";
+                    const sel = o.id === opt?.id;
+                    return (
+                      <button key={o.id} type="button" role="radio" aria-checked={sel} disabled={off} onClick={() => { setOptId(o.id); setActive(0); }}
+                        className={cn("flex items-start justify-between gap-3 border-2 bg-white p-3 text-left", sel ? "border-secondary ring-2 ring-secondary" : "border-primary", off && "cursor-not-allowed opacity-60")}>
+                        <span>
+                          <span className={cn("block font-display uppercase text-primary", off && "line-through")}>{o.name}</span>
+                          {o.description && <span className="mt-1 block text-xs text-muted-foreground">{o.description}</span>}
+                        </span>
+                        <span className="shrink-0 text-xs font-bold uppercase text-primary">
+                          {off ? <span className="bg-secondary px-2 py-1 text-secondary-foreground">Esgotado</span> : o.extraPrice > 0 ? `+ ${formatPrice(o.extraPrice)}` : "Incluso"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+            {product.status === "disponivel" && !soldOut ? (
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <QuantityControl value={qty} onChange={setQty} />
-                <button type="button" disabled={!isOpen} className={brandButton({ size: "lg" })} onClick={() => { add(product.id, qty); setOpen(true); }}>{isOpen ? "Adicionar ao carrinho" : "Loja fechada"}</button>
+                <button type="button" disabled={!isOpen} className={brandButton({ size: "lg" })} onClick={() => { add(product.id, qty, opt?.id); setOpen(true); }}>{isOpen ? "Adicionar ao carrinho" : "Loja fechada"}</button>
               </div>
             ) : (
               <p className="mt-8 inline-block border-2 border-secondary px-4 py-3 font-display uppercase text-secondary">Esgotado no momento</p>
             )}
+            <p className="mt-10 font-display text-sm uppercase tracking-wide text-secondary">Feitos pra quem vive do próprio jeito.</p>
           </div>
         </div>
       </div>
@@ -98,7 +128,7 @@ function ProductPage() {
             <span className="grid h-12 w-12 shrink-0 place-items-center bg-primary text-primary-foreground"><Check /></span>
             <div>
               <DialogTitle className="font-display text-2xl uppercase text-primary">Mandou bem!</DialogTitle>
-              <DialogDescription>{qty}× {product.name} no seu carrinho.</DialogDescription>
+              <DialogDescription>{qty}× {product.name}{opt ? ` — ${opt.name}` : ""} no seu carrinho.</DialogDescription>
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">

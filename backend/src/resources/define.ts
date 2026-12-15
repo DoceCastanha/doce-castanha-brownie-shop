@@ -10,6 +10,7 @@ export type Campo =
   | (Base & { tipo: 'numero'; min?: number; max?: number; padrao?: number })
   | (Base & { tipo: 'booleano'; padrao?: boolean })
   | (Base & { tipo: 'lista'; maxItens: number; maxTexto: number; padrao?: string[] })
+  | (Base & { tipo: 'json'; validar: (v: unknown) => unknown; padrao?: unknown })
   | (Base & { tipo: 'enum'; valores: readonly string[]; padrao?: string });
 
 export type Schema = Record<string, Campo>;

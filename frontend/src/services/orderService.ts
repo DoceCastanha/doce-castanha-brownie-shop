@@ -89,7 +89,7 @@ export async function submitOrder(customer: OrderForm, items: OrderItem[]): Prom
   const chave = prev?.sign === sign ? prev.chave : crypto.randomUUID();
   localStorage.setItem(PENDING, JSON.stringify({ sign, chave }));
   saveKey(chave);
-  const order = await post<Order>("/api/pedidos", { chave, cliente: customer, itens: items.map(({ productId, quantity }) => ({ productId, quantity })), totalVisto: Math.round(total * 100) / 100 });
+  const order = await post<Order>("/api/pedidos", { chave, cliente: customer, itens: items.map(({ productId, optionId, quantity }) => ({ productId, optionId, quantity })), totalVisto: Math.round(total * 100) / 100 });
   localStorage.removeItem(PENDING);
   return order;
 }

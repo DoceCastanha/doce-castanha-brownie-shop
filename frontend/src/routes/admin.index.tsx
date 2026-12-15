@@ -47,7 +47,7 @@ function Dashboard() {
         <h2 className="text-xl uppercase text-primary">Por categoria</h2>
         <ul className="mt-4 space-y-3">
           {CATEGORIES.map((c) => {
-            const n = products.filter((p) => p.category === c.value).length;
+            const n = products.filter((p) => p.categories.includes(c.value)).length;
             return (
               <li key={c.value} className="grid grid-cols-[110px_minmax(0,1fr)_32px] items-center gap-3 text-sm text-primary">
                 <span>{c.label}</span>

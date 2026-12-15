@@ -44,7 +44,8 @@ export const EMPTY_ORDER_FORM: OrderForm = {
   district: "", city: "", otherCity: "", reference: "", payment: "pix", needsChange: false, changeFor: "", notes: "",
 };
 
-export interface OrderItem { productId: string; name: string; unitPrice: number; quantity: number; total: number }
+export interface OrderItem { productId: string;
+  optionId?: string | undefined; name: string; unitPrice: number; quantity: number; total: number }
 
 export interface Order {
   id: string;

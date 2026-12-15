@@ -18,7 +18,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b-2 border-primary bg-background">
       <Lights className="-mb-3" />
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-        <Link to="/" aria-label="Doce Castanha — início"><Logo className="h-12 sm:h-14" /></Link>
+        <Link to="/" aria-label="Doce Castanha — início"><Logo className="h-14 sm:h-[4.5rem]" /></Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">
           {NAV.map((n) => (
             <Link key={n.label} to={n.to} {...(n.hash ? { hash: n.hash } : {})} className="font-display text-sm uppercase text-primary underline-offset-8 hover:underline">{n.label}</Link>

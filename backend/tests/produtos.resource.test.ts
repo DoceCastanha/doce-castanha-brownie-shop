@@ -13,12 +13,15 @@ test('produtos: CRUD completo e protegido', async () => {
         headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${token}` } : {}) },
         body: corpo ? JSON.stringify(corpo) : undefined,
       });
-    const novo = { name: 'Brownie', description: 'Muito chocolate', price: 12.9, category: 'classicos', image: 'https://x/y.jpg' };
+    const novo = { name: 'Brownie', description: 'Muito chocolate', price: 12.9, categories: ['classicos', 'recheados'], options: [{ name: 'Nutella', extraPrice: 3, images: ['https://x/n.jpg'] }], image: 'https://x/y.jpg' };
     assert.equal((await req('POST', '/api/admin/produtos', novo, false)).status, 401);
     assert.equal((await req('POST', '/api/admin/produtos', { ...novo, price: 0 })).status, 400);
     const criado = await req('POST', '/api/admin/produtos', novo);
     assert.equal(criado.status, 201);
-    const { id } = (await criado.json()) as { id: string };
+    const { id, options } = (await criado.json()) as { id: string; options: { id: string; extraPrice: number }[] };
+    assert.equal(options[0]?.extraPrice, 3);
+    assert.ok(options[0]?.id);
+    assert.equal((await req('POST', '/api/admin/produtos', { ...novo, categories: ['x'] })).status, 400);
     const editado = await req('PUT', `/api/admin/produtos/${id}`, { status: 'esgotado' });
     assert.equal(((await editado.json()) as { status: string }).status, 'esgotado');
     const catalogo = async () => ((await (await req('GET', '/api/catalogo', undefined, false)).json()) as { produtos: unknown[] }).produtos.length;

@@ -45,15 +45,15 @@ function CartPage() {
         ) : (
           <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
             <ul className="divide-y-2 divide-primary border-2 border-primary bg-white">
-              {lines.map(({ product, quantity, total }) => (
-                <li key={product.id} className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:items-center">
-                  <img src={product.image} alt={product.name} className="aspect-square w-full border-2 border-primary object-cover" />
+              {lines.map(({ key, product, option, name, unitPrice, quantity, total }) => (
+                <li key={key} className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:items-center">
+                  <img src={option?.images[0] ?? product.image} alt={name} className="aspect-square w-full border-2 border-primary object-cover" />
                   <div className="min-w-0">
-                    <Link to="/produto/$id" params={{ id: product.id }} className="font-display text-lg uppercase text-primary hover:underline">{product.name}</Link>
-                    <p className="text-sm text-muted-foreground">{formatPrice(product.price)} / un.</p>
+                    <Link to="/produto/$id" params={{ id: product.id }} className="font-display text-lg uppercase text-primary hover:underline">{name}</Link>
+                    <p className="text-sm text-muted-foreground">{formatPrice(unitPrice)} / un.</p>
                     <div className="mt-3 flex items-center gap-3">
-                      <QuantityControl value={quantity} onChange={(v) => setQty(product.id, v)} />
-                      <button type="button" onClick={() => remove(product.id)} aria-label={`Remover ${product.name}`} className="grid h-11 w-11 place-items-center border-2 border-transparent text-secondary hover:border-secondary">
+                      <QuantityControl value={quantity} onChange={(v) => setQty(key, v)} />
+                      <button type="button" onClick={() => remove(key)} aria-label={`Remover ${name}`} className="grid h-11 w-11 place-items-center border-2 border-transparent text-secondary hover:border-secondary">
                         <Trash2 className="h-5 w-5" />
                       </button>
                     </div>

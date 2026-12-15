@@ -78,7 +78,7 @@ function CheckoutPage() {
     setSending(true);
     setSendError("");
     try {
-      const order = await submitOrder(data, lines.map((l) => ({ productId: l.product.id, name: l.product.name, unitPrice: l.product.price, quantity: l.quantity, total: l.total })));
+      const order = await submitOrder(data, lines.map((l) => ({ productId: l.product.id, optionId: l.option?.id, name: l.name, unitPrice: l.unitPrice, quantity: l.quantity, total: l.total })));
       clear();
       void navigate({ to: "/pedido/$id", params: { id: order.id } });
     } catch (e) {
@@ -93,8 +93,8 @@ function CheckoutPage() {
       <h2 className="text-2xl uppercase">Seu pedido</h2>
       <ul className="mt-5 space-y-3 text-sm">
         {lines.map((l) => (
-          <li key={l.product.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-            <span className="min-w-0">{l.quantity}× {l.product.name} <span className="opacity-70">({formatPrice(l.product.price)} un.)</span></span>
+          <li key={l.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <span className="min-w-0">{l.quantity}× {l.name} <span className="opacity-70">({formatPrice(l.unitPrice)} un.)</span></span>
             <span>{formatPrice(l.total)}</span>
           </li>
         ))}

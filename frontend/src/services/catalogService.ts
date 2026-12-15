@@ -23,7 +23,9 @@ export async function fetchCatalog(): Promise<Catalog> {
       const c = (await res.json()) as Catalog;
       return {
         loja: { isOpen: c.loja.isOpen === true, theme: isTheme(c.loja.theme) ? c.loja.theme : "padrao" },
-        produtos: c.produtos.filter((p) => p.status !== "rascunho"),
+        produtos: c.produtos
+          .filter((p) => p.status !== "rascunho")
+          .map((p) => ({ ...p, categories: p.categories ?? [], options: p.options ?? [] })),
       };
     } catch { /* tenta a próxima fonte */ }
   }
