@@ -1,6 +1,6 @@
 {
   "loja": {
-    "isOpen": false,
+    "isOpen": true,
     "theme": "natal"
   },
   "produtos": [
@@ -23,7 +23,7 @@
       "description": "Nosso Browniettone é feito para compartilhar momentos, surpreender no amigo secreto ou simplesmente dar aquele presente a si mesmo.",
       "price": 28,
       "categories": [
-        "especiais"
+        "classicos"
       ],
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/08c098dd-1330-4b25-89be-d84db2b01ff6.jpg",
       "gallery": [],
@@ -36,12 +36,37 @@
       "description": "Já imaginou nosso Browniettone com aquele recheio caprichado de Brigadeiro, Nutella ou Pistache? Uma combinação de brownie e recheio que não tem erro. Perfeito pra presentear, dividir com quem você gosta (ou não dividir com ninguém).",
       "price": 36,
       "categories": [
-        "classicos"
+        "especiais"
       ],
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/ce35c2eb-8452-48a8-a217-583f89945495.jpg",
       "gallery": [],
       "status": "disponivel",
-      "options": []
+      "options": [
+        {
+          "id": "55cde5f5-89a8-4990-92f3-d9ee7ff15425",
+          "name": "Nutella",
+          "images": [],
+          "status": "disponivel",
+          "extraPrice": 0,
+          "description": ""
+        },
+        {
+          "id": "98e138d0-e859-465d-ad7b-0ceec826b31c",
+          "name": "Brigadeiro Tradicional",
+          "images": [],
+          "status": "esgotado",
+          "extraPrice": 0,
+          "description": ""
+        },
+        {
+          "id": "5f97b9b8-2e18-46ae-83b9-9991818908b4",
+          "name": "Brigadeiro de Pistache",
+          "images": [],
+          "status": "esgotado",
+          "extraPrice": 0,
+          "description": ""
+        }
+      ]
     }
   ]
 }
