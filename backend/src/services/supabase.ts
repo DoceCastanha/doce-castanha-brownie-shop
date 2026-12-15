@@ -22,10 +22,11 @@ export async function rest<T>(caminho: string, metodo = 'GET', corpo?: unknown, 
     throw new StorageError(`Supabase inacessível: ${e.message}`);
   });
   if (!res.ok) throw new StorageError(`Supabase ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return (await res.json()) as T;
+  const texto = await res.text();
+  return (texto ? JSON.parse(texto) : null) as T;
 }
 
-const COLUNAS = 'select=id,name,description,price,category,image,gallery,status';
+const COLUNAS = 'select=id,name,description,price,categories,image,gallery,status,options';
 
 /** Mesmo contrato da Collection em JSON, para o CRUD genérico não mudar. */
 export function produtosNoSupabase(): Collection<Produto> {

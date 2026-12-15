@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Instagram, Mail, MessageCircle, Search } from "lucide-react";
 import { useMemo } from "react";
 import { brandButton } from "@/components/brand/BrandButton";
+import { STORE_CONFIG } from "@/config/store";
 import { CandyCane, SantaHat, Snowflake, Tree } from "@/components/brand/Christmas";
 import { CheckerStrip, Marquee } from "@/components/brand/Checker";
 import { Mascot } from "@/components/brand/Logo";
@@ -42,7 +43,7 @@ function Home() {
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return products.filter(
-      (p) => (!cat || p.category === cat) && (!term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)),
+      (p) => (!cat || (p.categories as string[]).includes(cat)) && (!term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)),
     );
   }, [products, q, cat]);
 
@@ -67,7 +68,7 @@ function Home() {
       <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
           <div className="relative z-10">
-            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Feito à mão · 100% Artesanal</span>
+            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Feitos pra quem vive do próprio jeito</span>
             <div className="mt-5 text-[clamp(3rem,9vw,7.5rem)] uppercase text-primary">
               <h1>Brownie <span>+</span></h1>
                 <h1 className="text-secondary whitespace-nowrap text-[clamp(2.5rem,8vw,6.5rem)]">
@@ -130,14 +131,14 @@ function Home() {
         </div>
       </section>
 
-      <Marquee words={decor.marquee ?? ["Brownies artesanais", "Muito chocolate", "Feito à mão", "Casquinha crocante", "Miolo macio"]} />
+      <Marquee words={decor.marquee ?? ["Brownies artesanais", "Muito chocolate", "Feito à mão", "Viva fora da receita", "Escolha o seu próximo vício"]} />
 
       {/* Produtos */}
       <section id="produtos" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <p className="flex items-center gap-2 font-display text-sm uppercase text-secondary"><CandyCane className="h-7 w-5" /><Snowflake className="h-6 w-6" /> O cardápio</p>
-            <h2 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">Escolha<br className="sm:hidden" /> o seu favorito</h2>
+            <h2 className="mt-2 text-5xl flex flex-col uppercase text-primary sm:text-6xl max-w-[855px]"><span>Escolha o seu</span><span className="mt-2">próximo vício</span></h2>
           </div>
           <label className="flex h-12 w-full items-center gap-2 border-2 border-primary bg-white px-3 lg:w-80">
             <Search className="h-5 w-5 shrink-0 text-primary" />
@@ -175,6 +176,7 @@ function Home() {
 
       {/* Como fazemos */}
       <section className="bg-secondary text-secondary-foreground">
+        <h2 className="mx-auto max-w-7xl px-4 pt-14 text-4xl uppercase sm:px-6 sm:text-5xl">Viva fora da receita.</h2>
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
           {[
             ["01", "Chocolate de verdade", "Nada de cobertura fracionada. Só chocolate meio amargo de qualidade."],
@@ -199,9 +201,9 @@ function Home() {
             <h2 className="text-5xl uppercase text-primary sm:text-6xl">Bora trocar<br />uma ideia?</h2>
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">Encomendas para eventos, kits para presentear ou só pra contar qual sabor você mais gostou. Fala com a gente.</p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <a href="#" onClick={(e) => e.preventDefault()} className={brandButton()}><Instagram className="h-5 w-5" /> @docecastanha</a>
-              <a href="#" onClick={(e) => e.preventDefault()} className={brandButton({ variant: "brown" })}><MessageCircle className="h-5 w-5" /> WhatsApp</a>
-              <a href="mailto:contato@docecastanha.com" className={brandButton({ variant: "cream" })}><Mail className="h-5 w-5" /> E-mail</a>
+              <a href={`https://instagram.com/${STORE_CONFIG.instagram}`} target="_blank" rel="noopener noreferrer" className={brandButton()}><Instagram className="h-5 w-5" /> @{STORE_CONFIG.instagram}</a>
+              <a href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className={brandButton({ variant: "brown" })}><MessageCircle className="h-5 w-5" /> WhatsApp</a>
+              <a href={`mailto:${STORE_CONFIG.email}`} className={brandButton({ variant: "cream" })}><Mail className="h-5 w-5" /> E-mail</a>
             </div>
           </div>
         </div>

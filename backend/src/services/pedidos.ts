@@ -1,4 +1,4 @@
-import type { Produto } from '../resources/produtos';
+import { normalizar, type Produto } from '../resources/produtos';
 import { HttpError } from '../utils/errors';
 
 /** Manter igual a src/data/delivery.ts do site. */
@@ -8,7 +8,8 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const ruim = (msg: string, status = 400) => new HttpError(status, msg);
 
 /** Valida o cliente e calcula os valores com os preços do banco (nunca os do navegador). */
-export function montarPedido(corpo: any, produtos: Produto[]) {
+export function montarPedido(corpo: any, catalogo: Produto[]) {
+  const produtos = catalogo.map(normalizar);
   const c = corpo?.cliente ?? {};
   const customer: Record<string, unknown> = {};
   for (const [campo, max] of Object.entries(CAMPOS)) {
@@ -28,7 +29,11 @@ export function montarPedido(corpo: any, produtos: Produto[]) {
     const p = produtos.find((x) => x.id === i?.productId);
     if (!p || p.status !== 'disponivel') throw ruim('Um item do carrinho não está mais disponível.', 409);
     if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 99) throw ruim('Quantidade inválida.');
-    return { productId: p.id, name: p.name, unitPrice: p.price, quantity: i.quantity as number, total: Math.round(p.price * i.quantity * 100) / 100 };
+    const op = p.options.find((x) => x.id === i.optionId);
+    if (p.options.length && !op) throw ruim(`Escolha uma opção de “${p.name}”.`, 409);
+    if (op && op.status !== 'disponivel') throw ruim(`A opção “${op.name}” de “${p.name}” não está mais disponível.`, 409);
+    const unitPrice = Math.round((p.price + (op?.extraPrice ?? 0)) * 100) / 100;
+    return { productId: p.id, optionId: op?.id, name: op ? `${p.name} — ${op.name}` : p.name, unitPrice, quantity: i.quantity as number, total: Math.round(unitPrice * i.quantity * 100) / 100 };
   });
   const subtotal = Math.round(items.reduce((s, i) => s + i.total, 0) * 100) / 100;
   const deliveryFee = c.method === 'retirada' ? 0 : TAXAS[String(customer.city)] ?? null;

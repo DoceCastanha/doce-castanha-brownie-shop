@@ -60,7 +60,7 @@ function Tracking() {
             <ol className="mt-2 text-xs text-muted-foreground">
               {o.history?.map((h) => <li key={h.em}>{new Date(h.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} — {statusLabel(h.status)}</li>)}
             </ol>
-            <ul className="mt-4 space-y-1 text-sm">{o.items.map((i) => <li key={i.productId}>{i.quantity}× {i.name} — {formatPrice(i.total)}</li>)}</ul>
+            <ul className="mt-4 space-y-1 text-sm">{o.items.map((i) => <li key={`${i.productId}-${i.optionId ?? ""}`}>{i.quantity}× {i.name} — {formatPrice(i.total)}</li>)}</ul>
             <p className="mt-3 border-t-2 border-primary pt-3 font-display">Total {formatPrice(o.total)} <span className="text-xs">(entrega: {feeLabel(o.deliveryFee)})</span></p>
             <a href={orderLink(o)} target="_blank" rel="noopener noreferrer" className={`${brandButton({ variant: "cream" })} mt-4`}><MessageCircle className="h-5 w-5" /> Enviar no WhatsApp (opcional)</a>
           </article>

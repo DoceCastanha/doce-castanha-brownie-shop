@@ -9,7 +9,7 @@ export const productFormSchema = z.object({
     .min(1, "Informe o preço")
     .refine((v) => /^\d+([.,]\d{1,2})?$/.test(v), "Use um número válido, ex.: 12,90")
     .refine((v) => Number(v.replace(",", ".")) > 0, "O preço precisa ser maior que zero"),
-  category: z.enum(["classicos", "recheados", "especiais", "kits"], { message: "Selecione a categoria" }),
+  categories: z.array(z.enum(["classicos", "recheados", "especiais", "kits"])).min(1, "Selecione ao menos uma categoria"),
   image: z.string().trim().min(1, "Adicione uma imagem").max(500, "Link muito longo").regex(/^https?:\/\//, "Use um link começando com http"),
   status: z.enum(["disponivel", "esgotado", "rascunho"]),
 });

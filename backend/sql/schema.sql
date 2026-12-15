@@ -2,7 +2,8 @@
 create table public.produtos (
   id uuid primary key default gen_random_uuid(),
   name text not null, description text not null, price numeric(10,2) not null check (price > 0),
-  category text not null, image text not null, gallery text[] not null default '{}',
+  categories text[] not null default '{}', image text not null, gallery text[] not null default '{}',
+  options jsonb not null default '[]',
   status text not null default 'rascunho' check (status in ('disponivel','esgotado','rascunho')),
   criado_em timestamptz not null default now()
 );

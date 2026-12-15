@@ -16,6 +16,7 @@ const zero = (c: Campo): unknown => {
     case 'booleano': return false;
     case 'lista': return [];
     case 'enum': return c.valores[0];
+    case 'json': return c.padrao ?? null;
   }
 };
 
@@ -48,6 +49,12 @@ function validarCampo(c: Campo, v: unknown): Resultado {
       if (itens.some((x) => x.length > c.maxTexto)) return nok(`Cada item pode ter no máximo ${c.maxTexto} caracteres.`);
       return ok(itens);
     }
+    case 'json':
+      try {
+        return ok(c.validar(v));
+      } catch (e) {
+        return nok((e as Error).message);
+      }
     case 'enum':
       return typeof v === 'string' && c.valores.includes(v) ? ok(v) : nok(`Use um destes valores: ${c.valores.join(', ')}.`);
   }

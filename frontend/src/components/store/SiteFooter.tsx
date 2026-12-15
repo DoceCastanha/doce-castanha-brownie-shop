@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CheckerStrip } from "@/components/brand/Checker";
 import { Ornament, Tree } from "@/components/brand/Christmas";
+import { STORE_CONFIG } from "@/config/store";
 import { Logo, Mascot } from "@/components/brand/Logo";
 
 export function SiteFooter() {
@@ -12,8 +13,9 @@ export function SiteFooter() {
       <CheckerStrip />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <div className="inline-block bg-background"><Logo className="h-20" /></div>
-          <p className="mt-5 max-w-sm text-sm opacity-90">Brownies artesanais feitos em pequenas fornadas, com chocolate de verdade, castanha e atitude. Produção independente desde a primeira fornada.</p>
+          <div className="inline-block brightness-0 invert-100"><Logo className="h-20" /></div>
+          <p className="mt-5 font-display text-2xl uppercase leading-tight">Viva fora da receita.</p>
+          <p className="mt-3 max-w-sm text-sm opacity-90">Brownies artesanais feitos em pequenas fornadas, com chocolate de verdade, castanha e atitude. Produção independente desde a primeira fornada.</p>
         </div>
         <div>
           <h4 className="font-display text-lg uppercase">Navegue</h4>
@@ -27,8 +29,10 @@ export function SiteFooter() {
           <h4 className="font-display text-lg uppercase">A marca</h4>
           <ul className="mt-4 space-y-2 text-sm opacity-90">
             <li>Produção artesanal sob encomenda</li>
-            <li>Entregas de terça a sábado</li>
-            <li>contato@docecastanha.com</li>
+            <li>Escolha o seu próximo vício.</li>
+            <li><a href={`mailto:${STORE_CONFIG.email}`} className="hover:underline">{STORE_CONFIG.email}</a></li>
+            <li><a href={`https://instagram.com/${STORE_CONFIG.instagram}`} target="_blank" rel="noopener noreferrer" className="hover:underline">@{STORE_CONFIG.instagram}</a></li>
+            <li><a href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="hover:underline">WhatsApp (13) 99203-8180</a></li>
           </ul>
         </div>
       </div>

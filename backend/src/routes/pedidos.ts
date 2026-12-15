@@ -60,5 +60,21 @@ export function createPedidosRouter(auth: AuthService, catalogo: CatalogoService
     res.json(paraApi(linha));
   }));
 
+  r.delete('/admin/pedidos/:id', admin, asyncHandler(async (req, res) => {
+    exigeBanco();
+    const id = String(req.params.id);
+    if (!UUID.test(id)) throw new HttpError(400, 'Pedido inválido.');
+    if (!(await rest<Linha[]>(`pedidos?id=eq.${id}`, 'DELETE'))[0]) throw new HttpError(404, 'Pedido não encontrado.');
+    res.status(204).end();
+  }));
+
+  // Apaga TODO o histórico: o backend também exige a confirmação digitada.
+  r.delete('/admin/pedidos', admin, asyncHandler(async (req, res) => {
+    exigeBanco();
+    if (req.body?.confirmacao !== 'excluir') throw new HttpError(400, 'Confirmação ausente: envie { "confirmacao": "excluir" }.');
+    await rest('pedidos?id=not.is.null', 'DELETE', undefined, 'return=minimal');
+    res.status(204).end();
+  }));
+
   return r;
 }

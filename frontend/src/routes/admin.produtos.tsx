@@ -9,6 +9,7 @@ import { categoryLabel, formatPrice } from "@/data/products";
 import { parsePrice, type ProductFormValues } from "@/data/productForm";
 import type { Product } from "@/data/types";
 import { cn } from "@/lib/utils";
+import type { ProductOption } from "@/data/types";
 import { useAdminProducts } from "@/store/admin-products";
 
 export const Route = createFileRoute("/admin/produtos")({
@@ -32,11 +33,11 @@ function AdminProducts() {
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return t ? products.filter((p) => p.name.toLowerCase().includes(t) || categoryLabel(p.category).toLowerCase().includes(t)) : products;
+    return t ? products.filter((p) => p.name.toLowerCase().includes(t) || p.categories.some((c) => categoryLabel(c).toLowerCase().includes(t))) : products;
   }, [products, q]);
 
-  const save = async (v: ProductFormValues) => {
-    const input = { name: v.name, description: v.description, price: parsePrice(v.price), category: v.category, image: v.image, status: v.status };
+  const save = async (v: ProductFormValues, options: ProductOption[]) => {
+    const input = { name: v.name, description: v.description, price: parsePrice(v.price), categories: v.categories, image: v.image, status: v.status, options };
     try {
       if (editing) { await update(editing.id, input); toast.success("Produto atualizado"); }
       else { await create(input); toast.success("Produto cadastrado"); }
@@ -86,7 +87,7 @@ function AdminProducts() {
                   <h2 className="min-w-0 text-lg uppercase text-primary">{p.name}</h2>
                   <span className="shrink-0 font-display text-primary">{formatPrice(p.price)}</span>
                 </div>
-                <p className="mt-1 text-xs uppercase tracking-wide text-secondary">{categoryLabel(p.category)}</p>
+                <p className="mt-1 text-xs uppercase tracking-wide text-secondary">{p.categories.map(categoryLabel).join(" · ")}{p.options.length > 0 && ` · ${p.options.length} opções`}</p>
                 <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
                 <div className="mt-auto flex gap-2 pt-4">
                   <button type="button" className={brandButton({ variant: "cream", size: "sm", className: "flex-1" })} onClick={() => { setEditing(p); setFormOpen(true); }}><Pencil className="h-4 w-4" /> Editar</button>

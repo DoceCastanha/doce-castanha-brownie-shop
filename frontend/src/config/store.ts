@@ -1,7 +1,9 @@
 // Configurações da loja. Nada aqui é segredo (vai para o navegador).
 export const STORE_CONFIG = {
   // WhatsApp da loja: DDI + DDD + número, só dígitos. PROVISÓRIO — troque pelo real.
-  whatsappNumber: "5513900000000",
+  whatsappNumber: "5513992038180",
+  instagram: "docecastanha_",
+  email: "docecastanha1@gmail.com",
   // Repositório PÚBLICO do catálogo ("dono/repo"). Vazio = lê da API local (desenvolvimento).
   catalogRepo: String(import.meta.env["VITE_CATALOG_REPO"] || ""),
   catalogBranch: String(import.meta.env["VITE_CATALOG_BRANCH"] || "main"),

@@ -21,6 +21,10 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: "kits", label: "Kits" },
 ];
 
+/** Esgotado: o produto todo ou todas as suas opções. */
+export const isSoldOut = (p: { status: string; options: { status: string }[] }) =>
+  p.status === "esgotado" || (p.options.length > 0 && p.options.every((o) => o.status !== "disponivel"));
+
 export const categoryLabel = (c: Category) => CATEGORIES.find((x) => x.value === c)?.label ?? c;
 
 
