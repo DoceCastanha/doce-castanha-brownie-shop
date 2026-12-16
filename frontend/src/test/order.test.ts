@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deliveryFee } from "@/data/delivery";
-import { EMPTY_ORDER_FORM, orderFormSchema } from "@/data/order";
+import { EMPTY_ORDER_FORM, isoDate, orderFormSchema } from "@/data/order";
 import { buildOrder, buildOwnerMessage, trackingLink } from "@/services/orderService";
 
 const items = [{ productId: "a", name: "Brownie", unitPrice: 12, quantity: 2, total: 24 }];
@@ -19,7 +19,8 @@ describe("pedido", () => {
   });
   it("entrega exige endereço; retirada não", () => {
     expect(orderFormSchema.safeParse({ ...base, method: "entrega" }).success).toBe(false);
-    expect(orderFormSchema.safeParse({ ...base, method: "retirada" }).success).toBe(true);
+    expect(orderFormSchema.safeParse({ ...base, method: "retirada", pickupDate: isoDate(1) }).success).toBe(true);
+    expect(orderFormSchema.safeParse({ ...base, method: "retirada" }).success).toBe(false); // sem data de retirada
   });
   it("mensagem traz cliente, produtos e frete a combinar", () => {
     const o = buildOrder("X1", { ...base, method: "entrega", city: "outra", otherCity: "Guarujá", street: "Rua A", number: "1", district: "Centro", cep: "11000-000" }, items, "");

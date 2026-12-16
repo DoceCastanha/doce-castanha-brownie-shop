@@ -4,7 +4,7 @@ import { ConflictError } from '../utils/errors';
 import { createStoreFor, type Collection } from './storage';
 
 export interface Loja { isOpen: boolean; theme: string }
-interface Catalogo { loja: Loja; produtos: Produto[] }
+interface Catalogo { loja: Loja; produtos: Omit<Produto, 'stock'>[] }
 
 /**
  * loja.json: estado da loja. catalogo.json: o que o site público lê direto do GitHub
@@ -23,7 +23,11 @@ export function createCatalogo(config: Config['storage'], produtos?: Collection<
 
   const montar = async (): Promise<Catalogo> => ({
     loja: (await loja.read()).data,
-    produtos: ((await produtos?.list()) ?? []).map(normalizar).filter((p) => p.status !== 'rascunho'),
+    // Público: sem rascunhos, sem embalagens e sem a quantidade em estoque.
+    produtos: ((await produtos?.list()) ?? [])
+      .map(normalizar)
+      .filter((p) => p.status !== 'rascunho' && !p.categories.includes('embalagem'))
+      .map(({ stock: _estoque, ...p }) => p),
   });
 
   const publicar = () =>

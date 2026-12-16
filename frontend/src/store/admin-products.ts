@@ -18,6 +18,7 @@ export function useAdminProducts() {
 
   return {
     products,
+    patch: (p: Product) => setProducts((l) => l.map((x) => (x.id === p.id ? { ...x, ...p } : x))),
     ready,
     error,
     create: async (i: ProductInput) => { const p = await api.criar(i); setProducts((l) => [...l, p]); },

@@ -1,6 +1,6 @@
 import { STORE_CONFIG } from "@/config/store";
 import { cityLabel, deliveryFee } from "@/data/delivery";
-import { PAYMENT_LABELS, type Order, type OrderForm, type OrderItem } from "@/data/order";
+import { fmtDate, PAYMENT_LABELS, type Order, type OrderForm, type OrderItem } from "@/data/order";
 import { formatPrice } from "@/data/products";
 
 /** Pedidos: registrados pela API (Supabase). O WhatsApp é opcional. */
@@ -37,6 +37,7 @@ export function buildOwnerMessage(o: Order): string {
     lines.push("", `*Endereço:* ${formatAddress(c)}`);
     if (c.reference) lines.push(`*Referência:* ${c.reference}`);
   }
+  if (o.pickupDate) lines.push("", `*Data de retirada:* ${fmtDate(o.pickupDate)}`);
   let pay = PAYMENT_LABELS[c.payment];
   if (c.payment === "dinheiro") pay += c.needsChange ? ` (troco para ${formatPrice(Number(c.changeFor.replace(",", ".")))})` : " (sem troco)";
   lines.push(
@@ -55,6 +56,8 @@ const waLink = (text: string) => `https://wa.me/${STORE_CONFIG.whatsappNumber}?t
 
 /** Conversa já preenchida com o pedido completo. */
 export const orderLink = (o: Order) => waLink(buildOwnerMessage(o));
+
+export const changeDateLink = (o: Order) => waLink(`Olá! Quero alterar a data de retirada do meu pedido #${o.numero ?? o.id}.`);
 
 /** Reforço do pedido + pedido de acompanhamento. */
 export const trackingLink = (orderId: string) =>
@@ -89,7 +92,7 @@ export async function submitOrder(customer: OrderForm, items: OrderItem[]): Prom
   const chave = prev?.sign === sign ? prev.chave : crypto.randomUUID();
   localStorage.setItem(PENDING, JSON.stringify({ sign, chave }));
   saveKey(chave);
-  const order = await post<Order>("/api/pedidos", { chave, cliente: customer, itens: items.map(({ productId, optionId, quantity }) => ({ productId, optionId, quantity })), totalVisto: Math.round(total * 100) / 100 });
+  const order = await post<Order>("/api/pedidos", { chave, cliente: customer, itens: items.map(({ productId, optionId, quantity }) => ({ productId, optionId, quantity })), totalVisto: Math.round(total * 100) / 100, dataRetirada: customer.method === "retirada" ? customer.pickupDate : null });
   localStorage.removeItem(PENDING);
   return order;
 }

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { defineResource } from './define';
 
-export type Categoria = 'classicos' | 'recheados' | 'especiais' | 'kits';
-const CATEGORIAS: readonly string[] = ['classicos', 'recheados', 'especiais', 'kits'];
+export type Categoria = 'classicos' | 'recheados' | 'especiais' | 'kits' | 'embalagem';
+const CATEGORIAS: readonly string[] = ['classicos', 'recheados', 'especiais', 'kits', 'embalagem'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface Opcao {
@@ -25,6 +25,8 @@ export interface Produto {
   gallery: string[];
   status: 'disponivel' | 'esgotado' | 'rascunho';
   options: Opcao[];
+  /** Unidades em estoque; null = ainda não definido (sem controle). Nunca vai para o catálogo público. */
+  stock: number | null;
 }
 
 /** Registros antigos tinham `available` e `category` (uma só). */
@@ -34,13 +36,23 @@ export function normalizar(p: Produto): Produto {
     ...resto,
     categories: p.categories?.length ? p.categories : category ? [category] : [],
     options: p.options ?? [],
+    stock: p.stock ?? null,
     status: p.status ?? (available === false ? 'esgotado' : 'disponivel'),
   };
 }
 
 function validarCategorias(v: unknown): Categoria[] {
   if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== 'string' || !CATEGORIAS.includes(x))) throw new Error('Escolha de 1 a 4 categorias válidas.');
-  return [...new Set(v)] as Categoria[];
+  const cats = [...new Set(v)] as Categoria[];
+  // Embalagem é material interno: não pode se misturar com categorias da loja.
+  if (cats.includes('embalagem') && cats.length > 1) throw new Error('Embalagem não pode ter outras categorias.');
+  return cats;
+}
+
+function validarEstoque(v: unknown): number | null {
+  if (v === null) return null;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 1_000_000) throw new Error('Estoque deve ser um número inteiro, zero ou maior.');
+  return v;
 }
 
 function validarOpcoes(v: unknown): Opcao[] {
@@ -71,5 +83,6 @@ export const produtos = defineResource<Produto>({
     gallery: { tipo: 'lista', maxItens: 5, maxTexto: 500 },
     status: { tipo: 'enum', valores: ['disponivel', 'esgotado', 'rascunho'], padrao: 'rascunho' },
     options: { tipo: 'json', validar: validarOpcoes, padrao: [] },
+    stock: { tipo: 'json', validar: validarEstoque, padrao: null },
   },
 });

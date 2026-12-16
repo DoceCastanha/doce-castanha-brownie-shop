@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Data local (hoje + dias) como AAAA-MM-DD. */
+export const isoDate = (days: number) => new Date(Date.now() + days * 86_400_000).toLocaleDateString("sv-SE");
+export const fmtDate = (d: string) => d.split("-").reverse().join("/");
 const digits = (s: string) => s.replace(/\D/g, "");
 
 export const orderFormSchema = z
@@ -20,6 +23,7 @@ export const orderFormSchema = z
     needsChange: z.boolean(),
     changeFor: z.string().trim().max(12),
     notes: z.string().trim().max(400),
+    pickupDate: z.string(),
   })
   .superRefine((d, ctx) => {
     const req = (field: keyof typeof d, msg: string) => ctx.addIssue({ code: "custom", path: [field], message: msg });
@@ -31,6 +35,7 @@ export const orderFormSchema = z
       if (!d.city) req("city", "Selecione a cidade");
       if (d.city === "outra" && d.otherCity.length < 2) req("otherCity", "Informe a cidade");
     }
+    if (d.method === "retirada" && (d.pickupDate < isoDate(0) || d.pickupDate > isoDate(90))) req("pickupDate", "Escolha a data de retirada");
     if (d.payment === "dinheiro" && d.needsChange) {
       const n = Number(d.changeFor.replace(",", "."));
       if (!Number.isFinite(n) || n <= 0) req("changeFor", "Informe o valor para troco");
@@ -41,7 +46,7 @@ export type OrderForm = z.infer<typeof orderFormSchema>;
 
 export const EMPTY_ORDER_FORM: OrderForm = {
   firstName: "", lastName: "", phone: "", method: "entrega", cep: "", street: "", number: "", complement: "",
-  district: "", city: "", otherCity: "", reference: "", payment: "pix", needsChange: false, changeFor: "", notes: "",
+  district: "", city: "", otherCity: "", reference: "", payment: "pix", needsChange: false, changeFor: "", notes: "", pickupDate: "",
 };
 
 export interface OrderItem { productId: string;
@@ -61,6 +66,8 @@ export interface Order {
   status?: string;
   history?: { status: string; em: string }[];
   chave?: string;
+  pickupDate?: string | null;
+  paymentStatus?: string;
 }
 
 export const PAYMENT_LABELS: Record<OrderForm["payment"], string> = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão" };

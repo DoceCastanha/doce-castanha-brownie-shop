@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { enviarImagem } from "@/lib/auth-client";
 import { OptionsEditor } from "@/components/admin/OptionsEditor";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CATEGORIES } from "@/data/products";
+import { ALL_CATEGORIES } from "@/data/products";
 import { productFormSchema, type ProductFormValues } from "@/data/productForm";
 import type { Product, ProductOption } from "@/data/types";
 
@@ -64,10 +64,10 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
               <Field label="Preço (R$) *" error={errors.price?.message}><TextInput {...register("price")} inputMode="decimal" placeholder="12,90" /></Field>
               <Field label="Categorias *" error={errors.categories?.message}>
                 <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((c) => {
+                  {ALL_CATEGORIES.map((c) => {
                     const on = categories.includes(c.value);
                     return (
-                      <button key={c.value} type="button" aria-pressed={on} onClick={() => setValue("categories", on ? categories.filter((x) => x !== c.value) : [...categories, c.value], { shouldValidate: true })}
+                      <button key={c.value} type="button" aria-pressed={on} onClick={() => setValue("categories", c.value === "embalagem" ? (on ? [] : ["embalagem"]) : on ? categories.filter((x) => x !== c.value) : [...categories.filter((x) => x !== "embalagem"), c.value], { shouldValidate: true })}
                         className={`border-2 border-primary px-3 py-2 text-sm font-bold uppercase ${on ? "bg-primary text-primary-foreground" : "bg-white text-primary"}`}>{c.label}</button>
                     );
                   })}
@@ -87,7 +87,7 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
               <ChoiceGroup label="Disponibilidade" value={status} onChange={(v) => setValue("status", v)} options={[{ value: "disponivel", label: "Disponível" }, { value: "esgotado", label: "Esgotado" }, { value: "rascunho", label: "Rascunho" }]} />
             </div>
           </div>
-          <div className="sm:col-span-2"><OptionsEditor value={options} onChange={setOptions} /></div>
+          <div className="sm:col-span-2">{categories.includes("embalagem") ? <p className="border-2 border-dashed border-primary bg-white px-4 py-3 text-sm text-primary">Embalagem é de uso interno: não aparece na loja e o estoque é ajustado à mão na aba Estoque.</p> : <OptionsEditor value={options} onChange={setOptions} />}</div>
           <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
             <button type="button" className={brandButton({ variant: "cream" })} onClick={() => onOpenChange(false)}>Cancelar</button>
             <button type="submit" disabled={isSubmitting} className={brandButton()}>{isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}{product ? "Salvar alterações" : "Cadastrar produto"}</button>

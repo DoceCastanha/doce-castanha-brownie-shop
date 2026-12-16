@@ -11,7 +11,8 @@ export const Route = createFileRoute("/admin/")({
 });
 
 function Dashboard() {
-  const { products, ready, error } = useAdminProducts();
+  const { products: all, ready, error } = useAdminProducts();
+  const products = all.filter((p) => !p.categories.includes("embalagem")); // embalagem não é produto de venda
   const total = products.length;
   const count = (s: string) => products.filter((p) => p.status === s).length;
   const stats = [

@@ -37,7 +37,7 @@ function AdminProducts() {
   }, [products, q]);
 
   const save = async (v: ProductFormValues, options: ProductOption[]) => {
-    const input = { name: v.name, description: v.description, price: parsePrice(v.price), categories: v.categories, image: v.image, status: v.status, options };
+    const input = { name: v.name, description: v.description, price: parsePrice(v.price), categories: v.categories, image: v.image, status: v.status, options: v.categories.includes("embalagem") ? [] : options };
     try {
       if (editing) { await update(editing.id, input); toast.success("Produto atualizado"); }
       else { await create(input); toast.success("Produto cadastrado"); }

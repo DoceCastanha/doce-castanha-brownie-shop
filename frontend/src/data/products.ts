@@ -25,7 +25,9 @@ export const CATEGORIES: { value: Category; label: string }[] = [
 export const isSoldOut = (p: { status: string; options: { status: string }[] }) =>
   p.status === "esgotado" || (p.options.length > 0 && p.options.every((o) => o.status !== "disponivel"));
 
-export const categoryLabel = (c: Category) => CATEGORIES.find((x) => x.value === c)?.label ?? c;
+/** Com "Embalagem", que só existe no painel (nunca na loja). */
+export const ALL_CATEGORIES: { value: Category; label: string }[] = [...CATEGORIES, { value: "embalagem", label: "Embalagem" }];
+export const categoryLabel = (c: Category) => ALL_CATEGORIES.find((x) => x.value === c)?.label ?? c;
 
 
 export const formatPrice = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
