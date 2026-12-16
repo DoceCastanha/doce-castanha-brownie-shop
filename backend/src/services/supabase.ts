@@ -26,7 +26,7 @@ export async function rest<T>(caminho: string, metodo = 'GET', corpo?: unknown, 
   return (texto ? JSON.parse(texto) : null) as T;
 }
 
-const COLUNAS = 'select=id,name,description,price,categories,image,gallery,status,options';
+const COLUNAS = 'select=id,name,description,price,categories,image,gallery,status,options,stock';
 
 /** Mesmo contrato da Collection em JSON, para o CRUD genérico não mudar. */
 export function produtosNoSupabase(): Collection<Produto> {

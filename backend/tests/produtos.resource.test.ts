@@ -22,10 +22,13 @@ test('produtos: CRUD completo e protegido', async () => {
     assert.equal(options[0]?.extraPrice, 3);
     assert.ok(options[0]?.id);
     assert.equal((await req('POST', '/api/admin/produtos', { ...novo, categories: ['x'] })).status, 400);
+    assert.equal((await req('POST', '/api/admin/produtos', { ...novo, categories: ['embalagem', 'kits'] })).status, 400);
+    const emb = await req('POST', '/api/admin/produtos', { ...novo, categories: ['embalagem'], status: 'disponivel' });
+    assert.equal(emb.status, 201);
     const editado = await req('PUT', `/api/admin/produtos/${id}`, { status: 'esgotado' });
     assert.equal(((await editado.json()) as { status: string }).status, 'esgotado');
     const catalogo = async () => ((await (await req('GET', '/api/catalogo', undefined, false)).json()) as { produtos: unknown[] }).produtos.length;
-    assert.equal(await catalogo(), 1);
+    assert.equal(await catalogo(), 1); // a embalagem não aparece no catálogo público
     await req('PUT', `/api/admin/produtos/${id}`, { status: 'rascunho' });
     assert.equal(await catalogo(), 0);
     assert.equal((await req('GET', `/api/produtos/${id}`, undefined, false)).status, 404);

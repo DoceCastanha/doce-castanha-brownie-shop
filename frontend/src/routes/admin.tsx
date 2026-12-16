@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { ClipboardList, ExternalLink, LayoutDashboard, Loader2, LogOut, Package, Settings2 } from "lucide-react";
+import { Boxes, ClipboardList, ExternalLink, LayoutDashboard, Loader2, LogOut, Package, Settings2 } from "lucide-react";
 import { useEffect } from "react";
 import { CheckerStrip } from "@/components/brand/Checker";
 import { Logo } from "@/components/brand/Logo";
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/admin")({
 const NAV = [
   { to: "/admin", label: "Visão geral", icon: LayoutDashboard, exact: true },
   { to: "/admin/produtos", label: "Produtos", icon: Package, exact: false },
+  { to: "/admin/estoque", label: "Estoque", icon: Boxes, exact: false },
   { to: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, exact: false },
   { to: "/admin/loja", label: "Loja e tema", icon: Settings2, exact: false },
 ] as const;

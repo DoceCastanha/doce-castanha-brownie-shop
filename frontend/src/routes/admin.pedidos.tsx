@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { brandButton } from "@/components/brand/BrandButton";
 import type { Order } from "@/data/order";
-import { ORDER_STATUSES } from "@/data/orderStatus";
+import { fmtDate } from "@/data/order";
+import { ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel } from "@/data/orderStatus";
 import { formatPrice } from "@/data/products";
 import { chamar } from "@/lib/auth-client";
 import { buildOwnerMessage } from "@/services/orderService";
@@ -39,13 +40,14 @@ function AdminOrders() {
     setOrders((old) => [...old, ...next.filter((n) => !old.some((o) => o.id === n.id))]);
     setMore(next.length === 100);
   };
-  const change = async (id: string, status: string) => {
+  const patch = async (id: string, body: Record<string, unknown>) => {
     try {
-      const updated = await chamar<Order>(`/api/admin/pedidos/${id}`, { method: "PUT", body: JSON.stringify({ status }) }, true);
+      const updated = await chamar<Order>(`/api/admin/pedidos/${id}`, { method: "PUT", body: JSON.stringify(body) }, true);
       setOrders((l) => l.map((o) => (o.id === id ? updated : o)));
-      toast.success("Status atualizado");
+      toast.success("Pedido atualizado");
     } catch (e) { toast.error((e as Error).message); }
   };
+  const change = (id: string, status: string) => patch(id, { status });
 
   const removeOne = async () => {
     if (!del) return;
@@ -85,13 +87,24 @@ function AdminOrders() {
       {error && <p role="alert" className="font-bold text-destructive">{error}</p>}
       {list.map((o) => (
         <details key={o.id} className="border-2 border-primary bg-white p-4">
-          <summary className="cursor-pointer font-bold">#{o.numero} · {o.customer.firstName} {o.customer.lastName} · {formatPrice(o.total)} · {ORDER_STATUSES.find((s) => s.value === o.status)?.label} · {new Date(o.createdAt).toLocaleString("pt-BR")}</summary>
+          <summary className="cursor-pointer font-bold">#{o.numero} · {o.customer.firstName} {o.customer.lastName} · {formatPrice(o.total)} · {ORDER_STATUSES.find((s) => s.value === o.status)?.label} · {new Date(o.createdAt).toLocaleString("pt-BR")} · {paymentLabel(o.paymentStatus)}{o.pickupDate && ` · retirada ${fmtDate(o.pickupDate)}`}</summary>
           <pre className="my-3 whitespace-pre-wrap font-sans text-sm">{buildOwnerMessage(o).replaceAll("*", "")}</pre>
+          <div className="flex flex-wrap items-center gap-4">
           <label className="text-sm font-bold">Status{" "}
             <select className="border-2 border-primary bg-white p-2" value={o.status} onChange={(e) => void change(o.id, e.target.value)}>
               {ORDER_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           </label>
+          <label className="text-sm font-bold">Pagamento{" "}
+            <select className="border-2 border-primary bg-white p-2" value={o.paymentStatus ?? "aguardando"} onChange={(e) => void patch(o.id, { status_pagamento: e.target.value })}>
+              {PAYMENT_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-bold">Data de retirada{" "}
+            <input type="date" key={o.pickupDate ?? "sem"} defaultValue={o.pickupDate ?? ""} className="border-2 border-primary bg-white p-2"
+              onBlur={(e) => { const v = e.target.value || null; if (v !== (o.pickupDate ?? null)) void patch(o.id, { data_retirada: v }); }} />
+          </label>
+          </div>
           <button type="button" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-destructive underline" onClick={() => setDel(o)}><Trash2 className="h-4 w-4" /> Excluir pedido</button>
         </details>
       ))}

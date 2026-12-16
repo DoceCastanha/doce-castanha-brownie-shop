@@ -1,4 +1,4 @@
-export type Category = "classicos" | "recheados" | "especiais" | "kits";
+export type Category = "classicos" | "recheados" | "especiais" | "kits" | "embalagem";
 
 export type ProductStatus = "disponivel" | "esgotado" | "rascunho";
 
@@ -21,6 +21,8 @@ export interface Product {
   gallery: string[];
   status: ProductStatus;
   options: ProductOption[];
+  /** Só o painel recebe a quantidade; null = ainda não definida. */
+  stock?: number | null | undefined;
 }
 
 export type ProductInput = Omit<Product, "id" | "gallery"> & { gallery?: string[] };
