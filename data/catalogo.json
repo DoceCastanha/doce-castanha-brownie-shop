@@ -67,6 +67,20 @@
           "description": ""
         }
       ]
+    },
+    {
+      "id": "b521f6e2-48e4-4b4c-b5e4-ac6a174453c3",
+      "name": "TRIOZINHO",
+      "description": "Já imaginou ter os três sabores de Browniettone Signature em um só kit? Um de Brigadeiro, um de Nutella e um de Pistache, cada um com aquele recheio caprichado que a gente ama. A combinação perfeita pra experimentar todos, e se viciar em cada um deles!",
+      "price": 99.9,
+      "categories": [
+        "kits",
+        "especiais"
+      ],
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/eac37508-5e7b-4ce1-8db5-37b3641aabed.jpg",
+      "gallery": [],
+      "status": "esgotado",
+      "options": []
     }
   ]
 }
