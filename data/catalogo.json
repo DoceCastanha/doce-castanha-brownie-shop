@@ -82,9 +82,9 @@
       ],
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/eac37508-5e7b-4ce1-8db5-37b3641aabed.jpg",
       "gallery": [],
-      "status": "disponivel",
+      "status": "esgotado",
       "options": [],
-      "stock": 1
+      "stock": 0
     }
   ]
 }
