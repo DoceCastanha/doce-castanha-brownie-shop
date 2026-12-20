@@ -15,7 +15,8 @@
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/2d65c780-6ba6-48d5-b1a7-0052afe2655e.jpg",
       "gallery": [],
       "status": "disponivel",
-      "options": []
+      "options": [],
+      "stock": 41
     },
     {
       "id": "ea8b77ce-acbe-44ea-a458-9414b1298620",
@@ -28,7 +29,8 @@
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/08c098dd-1330-4b25-89be-d84db2b01ff6.jpg",
       "gallery": [],
       "status": "disponivel",
-      "options": []
+      "options": [],
+      "stock": 137
     },
     {
       "id": "63ac8f42-9ad8-41fa-8990-d04e65aa1a74",
@@ -66,7 +68,8 @@
           "extraPrice": 0,
           "description": ""
         }
-      ]
+      ],
+      "stock": 91
     },
     {
       "id": "b521f6e2-48e4-4b4c-b5e4-ac6a174453c3",
@@ -79,8 +82,9 @@
       ],
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/eac37508-5e7b-4ce1-8db5-37b3641aabed.jpg",
       "gallery": [],
-      "status": "esgotado",
-      "options": []
+      "status": "disponivel",
+      "options": [],
+      "stock": 1
     }
   ]
 }
