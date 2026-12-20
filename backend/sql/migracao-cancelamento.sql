@@ -42,7 +42,7 @@ begin
   if new.status = 'cancelado' and old.status <> 'cancelado' and old.estoque_baixado then
     update public.produtos p
        set stock = p.stock + d.qtd,
-           status = case when p.status = 'esgotado' and p.stock = 0 and not p.internal then 'disponivel' else p.status end
+           status = case when p.status = 'esgotado' and p.stock = 0 and not ('embalagem' = any(p.categories)) then 'disponivel' else p.status end
       from (select (i->>'productId')::uuid as id, sum((i->>'quantity')::int) as qtd
               from jsonb_array_elements(new.dados->'items') i group by 1) d
      where p.id = d.id and p.stock is not null;

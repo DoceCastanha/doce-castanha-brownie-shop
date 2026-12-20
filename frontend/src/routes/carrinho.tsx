@@ -25,7 +25,7 @@ export const Route = createFileRoute("/carrinho")({
 });
 
 function CartPage() {
-  const { lines, subtotal, setQty, remove } = useCart();
+  const { lines, subtotal, setQty, remove, remaining } = useCart();
   const shipping = 0;
   const { isOpen } = useStoreSettings();
 
@@ -52,7 +52,8 @@ function CartPage() {
                     <Link to="/produto/$id" params={{ id: product.id }} className="font-display text-lg uppercase text-primary hover:underline">{name}</Link>
                     <p className="text-sm text-muted-foreground">{formatPrice(unitPrice)} / un.</p>
                     <div className="mt-3 flex items-center gap-3">
-                      <QuantityControl value={quantity} onChange={(v) => setQty(key, v)} />
+                      <QuantityControl value={quantity} max={quantity + remaining(product.id)} onChange={(v) => setQty(key, v)} />
+                      {product.stock != null && remaining(product.id) === 0 && <span className="text-xs font-bold text-secondary">Máximo disponível</span>}
                       <button type="button" onClick={() => remove(key)} aria-label={`Remover ${name}`} className="grid h-11 w-11 place-items-center border-2 border-transparent text-secondary hover:border-secondary">
                         <Trash2 className="h-5 w-5" />
                       </button>

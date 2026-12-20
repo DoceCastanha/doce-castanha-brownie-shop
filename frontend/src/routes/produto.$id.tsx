@@ -29,13 +29,14 @@ export const Route = createFileRoute("/produto/$id")({
 function ProductPage() {
   const { id } = Route.useParams();
   const { products, ready } = useProducts();
-  const { add } = useCart();
+  const { add, remaining } = useCart();
   const { isOpen } = useStoreSettings();
   const navigate = useNavigate();
   const product = products.find((p) => p.id === id);
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
   const [optId, setOptId] = useState<string>();
+  const [added, setAdded] = useState(1);
   const [open, setOpen] = useState(false);
 
   if (!product) {
@@ -57,6 +58,8 @@ function ProductPage() {
   const options = product.options;
   const opt = options.find((o) => o.id === (optId ?? options.find((x) => x.status === "disponivel")?.id));
   const soldOut = isSoldOut(product);
+  const left = remaining(product.id); // quanto ainda cabe no carrinho (estoque)
+  const wanted = Math.min(qty, Math.max(1, left));
   // As fotos acompanham a opção escolhida (se ela tiver fotos próprias).
   const images = opt?.images.length ? opt.images : [product.image, ...product.gallery];
   const main = images[active] ?? images[0] ?? product.image;
@@ -111,8 +114,11 @@ function ProductPage() {
             )}
             {product.status === "disponivel" && !soldOut ? (
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <QuantityControl value={qty} onChange={setQty} />
-                <button type="button" disabled={!isOpen} className={brandButton({ size: "lg" })} onClick={() => { add(product.id, qty, opt?.id); setOpen(true); }}>{isOpen ? "Adicionar ao carrinho" : "Loja fechada"}</button>
+                <QuantityControl value={wanted} onChange={setQty} max={Math.max(1, left)} />
+                <button type="button" disabled={!isOpen || left === 0} className={brandButton({ size: "lg" })} onClick={() => { add(product.id, wanted, opt?.id); setAdded(wanted); setOpen(true); }}>{!isOpen ? "Loja fechada" : left === 0 ? "Máximo no carrinho" : "Adicionar ao carrinho"}</button>
+                {product.stock != null && product.stock <= 10 && (
+                  <p className="w-full text-sm font-bold text-secondary">Restam {product.stock} {product.stock === 1 ? "unidade" : "unidades"}{left === 0 ? ": todas já estão no seu carrinho" : ""}.</p>
+                )}
               </div>
             ) : (
               <p className="mt-8 inline-block border-2 border-secondary px-4 py-3 font-display uppercase text-secondary">Esgotado no momento</p>
@@ -128,7 +134,7 @@ function ProductPage() {
             <span className="grid h-12 w-12 shrink-0 place-items-center bg-primary text-primary-foreground"><Check /></span>
             <div>
               <DialogTitle className="font-display text-2xl uppercase text-primary">Mandou bem!</DialogTitle>
-              <DialogDescription>{qty}× {product.name}{opt ? ` — ${opt.name}` : ""} no seu carrinho.</DialogDescription>
+              <DialogDescription>{added}× {product.name}{opt ? ` — ${opt.name}` : ""} no seu carrinho.</DialogDescription>
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
