@@ -28,11 +28,8 @@ export interface Config {
     jwtSecret: string;
     jwtExpiresIn: string;
     adminEmails: string[];
-    codeTtlMs: number;
-    maxAttempts: number;
-    resendCooldownMs: number;
+    adminPassword: string;
   };
-  mail: { driver: 'resend' | 'console'; apiKey: string | null; from: string | null };
   storage: { driver: 'github' | 'file'; dataDir: string; github: GithubConfig | null };
 }
 
@@ -98,23 +95,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (adminEmails.length === 0 && !problems.some((p) => p.startsWith('AUTH_ADMIN_EMAILS'))) {
     problems.push('AUTH_ADMIN_EMAILS é obrigatória: informe ao menos um e-mail autorizado a entrar (separe vários por vírgula).');
   }
-  const codeTtlMs = inteiro('AUTH_CODE_TTL_MIN', 10, 1, 60) * 60_000;
-  const maxAttempts = inteiro('AUTH_MAX_ATTEMPTS', 5, 1, 10);
-  const resendCooldownMs = inteiro('AUTH_RESEND_COOLDOWN_SEC', 60, 0, 3600) * 1000;
-
-  // E-mail (Resend)
-  const apiKey = get('RESEND_API_KEY');
-  const mailDriverRaw = get('MAIL_DRIVER') || (apiKey ? 'resend' : 'console');
-  let mailDriver: 'resend' | 'console' = 'console';
-  if (mailDriverRaw === 'resend' || mailDriverRaw === 'console') mailDriver = mailDriverRaw;
-  else problems.push('MAIL_DRIVER deve ser "resend" ou "console".');
-  const mailFrom = get('MAIL_FROM');
-  if (mailDriver === 'resend') {
-    if (!apiKey) problems.push('RESEND_API_KEY é obrigatória quando MAIL_DRIVER=resend.');
-    else if (PLACEHOLDER.test(apiKey)) problems.push('RESEND_API_KEY ainda está com o valor de exemplo.');
-    if (!mailFrom) problems.push('MAIL_FROM é obrigatório com a Resend (ex.: "Meu App <nao-responda@seudominio.com.br>").');
-  }
-  if (prod && mailDriver === 'console') problems.push('Em produção o código precisa ser enviado por e-mail: defina RESEND_API_KEY e MAIL_FROM (o driver "console" só existe para desenvolvimento).');
+  // Senha do painel (guardada só em variável de ambiente)
+  const adminPassword = get('ADMIN_PASSWORD');
+  if (!adminPassword) problems.push('ADMIN_PASSWORD é obrigatória: defina a senha de acesso ao painel.');
+  else if (adminPassword.length < 8) problems.push('ADMIN_PASSWORD precisa ter ao menos 8 caracteres.');
+  else if (PLACEHOLDER.test(adminPassword)) problems.push('ADMIN_PASSWORD ainda está com o valor de exemplo.');
 
   // Persistência
   const token = get('GITHUB_TOKEN');
@@ -147,8 +132,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   return {
     nodeEnv, port, appName, corsOrigins, logRequests,
-    auth: { jwtSecret, jwtExpiresIn, adminEmails, codeTtlMs, maxAttempts, resendCooldownMs },
-    mail: { driver: mailDriver, apiKey: apiKey || null, from: mailFrom || null },
-    storage: { driver: storageDriver, dataDir, github },
+    auth: { jwtSecret, jwtExpiresIn, adminEmails, adminPassword },
+      storage: { driver: storageDriver, dataDir, github },
   };
 }

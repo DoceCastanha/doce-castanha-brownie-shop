@@ -12,14 +12,11 @@ import { createCatalogo, publicarAoGravar } from './services/catalogo';
 import { resources as resourcesPadrao } from './resources/registry';
 import type { AnyResource } from './resources/define';
 import { createAuthService } from './services/authService';
-import { createCodeService } from './services/codeService';
-import { createConsoleMailer, createResendMailer, type Mailer } from './services/mailer';
 import { createCollectionFor, type Collection } from './services/storage';
 import { errorHandler, notFound } from './middlewares/errorHandler';
 import { requestLogger } from './middlewares/requestLogger';
 
 export interface ServiceOverrides {
-  mailer?: Mailer;
   /** Coleções prontas por nome de recurso (testes: GitHub falso, por exemplo). */
   colecoes?: Record<string, Collection<any>>;
 }
@@ -34,15 +31,7 @@ export function createServices(config: Config, resources: AnyResource[] = resour
 
   return {
     catalogo,
-    auth: createAuthService({ jwtSecret: config.auth.jwtSecret, expiresIn: config.auth.jwtExpiresIn, adminEmails: config.auth.adminEmails }),
-    codes: createCodeService({
-      secret: config.auth.jwtSecret, ttlMs: config.auth.codeTtlMs, maxAttempts: config.auth.maxAttempts, cooldownMs: config.auth.resendCooldownMs,
-    }),
-    mailer:
-      sobrescrever.mailer ??
-      (config.mail.driver === 'resend' && config.mail.apiKey && config.mail.from
-        ? createResendMailer({ apiKey: config.mail.apiKey, from: config.mail.from })
-        : createConsoleMailer()),
+    auth: createAuthService({ jwtSecret: config.auth.jwtSecret, expiresIn: config.auth.jwtExpiresIn, adminEmails: config.auth.adminEmails, adminPassword: config.auth.adminPassword }),
     colecoes,
   };
 }
@@ -78,8 +67,7 @@ export function createApp(config: Config, services?: Services, resources: AnyRes
   app.use('/api', createEstoqueRouter(s.auth, s.catalogo));
   app.use('/api', createPedidosRouter(s.auth, s.catalogo, s.colecoes.produtos));
   app.use('/api', createApiRouter({
-    auth: s.auth, codes: s.codes, mailer: s.mailer, colecoes: s.colecoes, resources,
-    appName: config.appName, codeTtlMin: Math.round(config.auth.codeTtlMs / 60_000),
+    auth: s.auth, colecoes: s.colecoes, resources,
   }));
 
   app.use(notFound);

@@ -7,9 +7,9 @@ import { createRateLimiter } from '../src/middlewares/rateLimit';
 import { requestLogger } from '../src/middlewares/requestLogger';
 import { createAuthService } from '../src/services/authService';
 import { HttpError, MailError, StorageError } from '../src/utils/errors';
-import { ADMIN, SEGREDO, fakeRes } from './helpers';
+import { ADMIN, SEGREDO, SENHA, fakeRes } from './helpers';
 
-const auth = createAuthService({ jwtSecret: SEGREDO, expiresIn: '1h', adminEmails: [ADMIN] });
+const auth = createAuthService({ jwtSecret: SEGREDO, expiresIn: '1h', adminEmails: [ADMIN], adminPassword: SENHA });
 const req = (extra: object = {}) => ({ headers: {}, ip: '1.1.1.1', ...extra }) as unknown as Request;
 
 test('authenticate: sem token, mal formado ou inválido → 401; válido → segue e guarda o usuário', () => {

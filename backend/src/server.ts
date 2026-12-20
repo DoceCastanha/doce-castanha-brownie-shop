@@ -30,7 +30,6 @@ async function main() {
   const server = app.listen(config.port, () => {
     console.log(`API no ar na porta ${config.port} (${config.nodeEnv}).`);
     console.log(`Dados: ${config.storage.driver === 'github' ? `GitHub ${config.storage.github!.owner}/${config.storage.github!.repo}@${config.storage.github!.branch}` : config.storage.dataDir}`);
-    console.log(`E-mail: ${config.mail.driver}${config.mail.driver === 'console' ? ' (o código aparece neste console)' : ''}`);
   });
 
   const encerrar = () => server.close(() => process.exit(0));

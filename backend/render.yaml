@@ -20,9 +20,7 @@ services:
         sync: false
       - key: AUTH_ADMIN_EMAILS
         sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: MAIL_FROM
+      - key: ADMIN_PASSWORD
         sync: false
       - key: GITHUB_TOKEN
         sync: false

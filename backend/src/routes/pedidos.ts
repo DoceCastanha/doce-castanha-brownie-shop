@@ -73,7 +73,14 @@ export function createPedidosRouter(auth: AuthService, catalogo: CatalogoService
       && (patch.status_pagamento === undefined || PAGAMENTOS.includes(patch.status_pagamento as string))
       && (patch.data_retirada === undefined || patch.data_retirada === null || (typeof patch.data_retirada === 'string' && dataValida(patch.data_retirada)));
     if (!ok) throw new HttpError(400, 'Dados do pedido inválidos.');
+    // Pedido cancelado já devolveu o estoque: reabrir descontaria de novo, então é definitivo.
+    if (patch.status !== undefined && patch.status !== 'cancelado') {
+      const [atual] = await rest<{ status: string }[]>(`pedidos?id=eq.${id}&select=status`);
+      if (atual?.status === 'cancelado') throw new HttpError(409, 'Pedido cancelado não pode ser reaberto. Crie um novo pedido.');
+    }
     const [linha] = await rest<Linha[]>(`pedidos?id=eq.${id}`, 'PATCH', patch);
+    // Cancelou: o banco devolveu as unidades ao estoque, o que pode reativar produtos no catálogo público.
+    if (linha && patch.status === 'cancelado') void catalogo.publicar().catch((e: Error) => console.error('[catalogo] após cancelamento:', e.message));
     if (!linha) throw new HttpError(404, 'Pedido não encontrado.');
     res.json(paraApi(linha));
   }));

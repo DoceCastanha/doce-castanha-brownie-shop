@@ -53,13 +53,9 @@ export async function chamar<T>(caminho: string, init: RequestInit = {}, autenti
   return corpo as T;
 }
 
-/** Passo 1 do login: envia o código por e-mail. A resposta é a mesma para qualquer e-mail. */
-export const pedirCodigo = (email: string) =>
-  chamar<{ mensagem: string }>('/api/auth/request-code', { method: 'POST', body: JSON.stringify({ email }) });
-
-/** Passo 2: troca o código pelo token e guarda a sessão. */
-export async function verificarCodigo(email: string, codigo: string): Promise<Sessao> {
-  const s = await chamar<Sessao>('/api/auth/verify-code', { method: 'POST', body: JSON.stringify({ email, codigo }) });
+/** Entra com um e-mail autorizado + a senha do painel e guarda a sessão. */
+export async function entrar(email: string, senha: string): Promise<Sessao> {
+  const s = await chamar<Sessao>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) });
   setToken(s.token);
   return s;
 }
@@ -84,8 +80,7 @@ export function recurso<Tipo extends { id: string }, Entrada = Omit<Tipo, 'id'>>
 
 // Exemplo:
 //   const tarefas = recurso<Tarefa>('tarefas');
-//   await pedirCodigo('voce@exemplo.com');           // usuário digita o código recebido
-//   await verificarCodigo('voce@exemplo.com', '123456');
+//   await entrar('voce@exemplo.com', 'sua-senha');
 //   const lista = await tarefas.listar();
 //   try { await tarefas.criar({ ... }); } catch (e) { if (e instanceof ApiError) mostrar(e.message, e.detalhes); }
 

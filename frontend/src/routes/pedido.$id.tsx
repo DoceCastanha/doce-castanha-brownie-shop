@@ -9,7 +9,7 @@ import type { Order } from "@/data/order";
 import { statusLabel } from "@/data/orderStatus";
 import { formatPrice } from "@/data/products";
 import { fmtDate } from "@/data/order";
-import { changeDateLink, feeLabel, fetchMyOrders, orderLink, savedKeys } from "@/services/orderService";
+import { cancelLink, changeDateLink, feeLabel, fetchMyOrders, orderLink, savedKeys } from "@/services/orderService";
 import { Mascot } from "@/components/brand/Logo";
 
 export const Route = createFileRoute("/pedido/$id")({
@@ -59,6 +59,11 @@ function Tracking() {
             <p className="text-sm text-muted-foreground">Pedido #{o.numero} · {new Date(o.createdAt).toLocaleString("pt-BR")}</p>
             <p aria-live="polite" className="mt-1 font-display text-2xl uppercase">{statusLabel(o.status ?? "")}</p>
             {o.pickupDate && <p className="mt-2 text-sm">Retirada em <strong>{fmtDate(o.pickupDate)}</strong>. Para mudar a data, <a href={changeDateLink(o)} target="_blank" rel="noopener noreferrer" className="underline">fale com a gente pelo WhatsApp</a>.</p>}
+            {o.status === "cancelado" ? (
+              <p className="mt-2 text-sm font-bold">Este pedido foi cancelado.</p>
+            ) : o.status !== "concluido" && (
+              <p className="mt-2 text-sm">O cancelamento é feito pelo WhatsApp: <a href={cancelLink(o)} target="_blank" rel="noopener noreferrer" className="underline">chame a gente para cancelar</a>.</p>
+            )}
             <ol className="mt-2 text-xs text-muted-foreground">
               {o.history?.map((h) => <li key={h.em}>{new Date(h.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} — {statusLabel(h.status)}</li>)}
             </ol>

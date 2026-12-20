@@ -59,6 +59,8 @@ export const orderLink = (o: Order) => waLink(buildOwnerMessage(o));
 
 export const changeDateLink = (o: Order) => waLink(`Olá! Quero alterar a data de retirada do meu pedido #${o.numero ?? o.id}.`);
 
+export const cancelLink = (o: Order) => waLink(`Olá! Quero cancelar o meu pedido #${o.numero ?? o.id}.`);
+
 /** Reforço do pedido + pedido de acompanhamento. */
 export const trackingLink = (orderId: string) =>
   waLink(`Olá! Quero reforçar o meu pedido #${orderId} e acompanhar o andamento por aqui.`);

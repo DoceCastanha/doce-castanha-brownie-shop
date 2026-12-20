@@ -1,7 +1,5 @@
 import { Router } from 'express';
 import type { AuthService } from '../services/authService';
-import type { CodeService } from '../services/codeService';
-import type { Mailer } from '../services/mailer';
 import type { Collection } from '../services/storage';
 import type { AnyResource } from '../resources/define';
 import { authenticate } from '../middlewares/authenticate';
@@ -12,31 +10,23 @@ import { asyncHandler } from '../utils/asyncHandler';
 
 export interface RouterDeps {
   auth: AuthService;
-  codes: CodeService;
-  mailer: Mailer;
   /** Uma coleção por recurso, indexada por `recurso.nome`. */
   colecoes: Record<string, Collection<any>>;
   resources: AnyResource[];
-  appName: string;
-  codeTtlMin: number;
 }
 
 /**
  * Monta /api.
- *  - /api/auth/*           login por código (request-code, verify-code) e /me
+ *  - /api/auth/*           login por senha (login) e /me
  *  - /api/<recurso>        leitura pública (quando `leitura: 'publica'`)
  *  - /api/admin/<recurso>  CRUD completo, exige JWT de administrador
  */
 export function createApiRouter(deps: RouterDeps): Router {
   const api = Router();
-  const limitePedidos = createRateLimiter({ max: 10, windowMs: 15 * 60_000, mensagem: 'Muitos pedidos de código. Aguarde alguns minutos e tente de novo.' });
-  const limiteVerificacoes = createRateLimiter({ max: 10, windowMs: 15 * 60_000, mensagem: 'Muitas tentativas de login. Aguarde alguns minutos e tente de novo.' });
-  const authCtl = createAuthController({
-    auth: deps.auth, codes: deps.codes, mailer: deps.mailer, appName: deps.appName, codeTtlMin: deps.codeTtlMin, limitePedidos, limiteVerificacoes,
-  });
+  const limiteLogin = createRateLimiter({ max: 10, windowMs: 15 * 60_000, mensagem: 'Muitas tentativas de login. Aguarde alguns minutos e tente de novo.' });
+  const authCtl = createAuthController({ auth: deps.auth, limiteLogin });
 
-  api.post('/auth/request-code', limitePedidos.middleware, asyncHandler(authCtl.pedirCodigo));
-  api.post('/auth/verify-code', limiteVerificacoes.middleware, asyncHandler(async (req, res) => authCtl.verificarCodigo(req, res)));
+  api.post('/auth/login', limiteLogin.middleware, asyncHandler(async (req, res) => authCtl.login(req, res)));
   api.get('/auth/me', authenticate(deps.auth), authCtl.me);
 
   // O authenticate vem ANTES de qualquer handler: sem token nada é lido nem gravado.

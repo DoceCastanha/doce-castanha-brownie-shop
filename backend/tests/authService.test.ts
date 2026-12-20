@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { createAuthService } from '../src/services/authService';
-import { ADMIN, SEGREDO } from './helpers';
+import { ADMIN, SEGREDO, SENHA } from './helpers';
 
-const novo = (expiresIn = '8h', emails: string[] = [ADMIN]) => createAuthService({ jwtSecret: SEGREDO, expiresIn, adminEmails: emails });
+const novo = (expiresIn = '8h', emails: string[] = [ADMIN]) => createAuthService({ jwtSecret: SEGREDO, expiresIn, adminEmails: emails, adminPassword: SENHA });
 
 test('auth: só e-mails da lista podem entrar (sem diferenciar maiúsculas na configuração)', () => {
   const a = novo('8h', ['Admin@Exemplo.com']);
@@ -45,4 +45,11 @@ test('auth: adulterado, outro segredo, outro algoritmo, sem assinatura ou sem ro
 test('auth: remover o e-mail da lista revoga tokens já emitidos', () => {
   const token = novo().emitirToken(ADMIN);
   assert.equal(novo('8h', ['outro@exemplo.com']).verificarToken(token), null);
+});
+
+test('senha: só a ADMIN_PASSWORD confere', () => {
+  const a = novo();
+  assert.equal(a.senhaConfere(SENHA), true);
+  assert.equal(a.senhaConfere(SENHA + 'x'), false);
+  assert.equal(a.senhaConfere(''), false);
 });

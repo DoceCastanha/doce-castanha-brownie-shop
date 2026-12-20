@@ -8,11 +8,11 @@ import { createApp, createServices } from '../src/app';
 import { loadConfig, type Config } from '../src/config/env';
 import { defineResource, type AnyResource } from '../src/resources/define';
 import { asyncHandler } from '../src/utils/asyncHandler';
-import type { Email, Mailer } from '../src/services/mailer';
 import type { Collection } from '../src/services/storage';
 
 export const SEGREDO = 'segredo-de-teste-com-mais-de-trinta-e-dois-caracteres';
 export const ADMIN = 'admin@exemplo.com';
+export const SENHA = 'senha-de-teste-123';
 
 export async function tempDir(): Promise<{ dir: string; limpar: () => Promise<void> }> {
   const dir = await mkdtemp(path.join(tmpdir(), 'api-teste-'));
@@ -24,8 +24,8 @@ export function envDeTeste(dir: string, extra: Record<string, string> = {}): Nod
     NODE_ENV: 'test',
     JWT_SECRET: SEGREDO,
     AUTH_ADMIN_EMAILS: ADMIN,
+    ADMIN_PASSWORD: SENHA,
     CORS_ORIGINS: 'http://localhost:3000',
-    MAIL_DRIVER: 'console',
     STORAGE_DRIVER: 'file',
     DATA_DIR: dir,
     ...extra,
@@ -48,25 +48,6 @@ export function fakeRes() {
     end() { return res; },
   };
   return res;
-}
-
-/** Mailer que guarda as mensagens em memória (e permite ler o código enviado). */
-export function criarMailerFalso(opts: { falhar?: boolean } = {}) {
-  const enviados: Email[] = [];
-  const estado = { falhar: opts.falhar ?? false };
-  const mailer: Mailer = {
-    async enviar(email) {
-      if (estado.falhar) throw new Error('falha simulada');
-      enviados.push(email);
-    },
-  };
-  const codigoPara = (email: string): string => {
-    const msg = [...enviados].reverse().find((m) => m.to === email);
-    const m = msg && /\b(\d{6})\b/.exec(msg.subject);
-    if (!m) throw new Error(`nenhum código enviado para ${email}`);
-    return m[1];
-  };
-  return { mailer, enviados, codigoPara, estado };
 }
 
 /**
@@ -190,20 +171,18 @@ export const eventos = defineResource<Evento>({
 export interface AppDeTeste {
   url: string;
   dir: string;
-  mailer: ReturnType<typeof criarMailerFalso>;
   config: Config;
   json(metodo: string, rota: string, corpo?: unknown, token?: string): Promise<Response>;
-  /** Faz o fluxo completo (pedir código → ler do e-mail → verificar) e devolve o JWT. */
+  /** Faz o login por senha e devolve o JWT. */
   login(email?: string): Promise<string>;
   fechar(): Promise<void>;
 }
 
-export async function subirApp(o: { resources?: AnyResource[]; env?: Record<string, string>; colecoes?: Record<string, Collection<any>>; mailerFalha?: boolean } = {}): Promise<AppDeTeste> {
+export async function subirApp(o: { resources?: AnyResource[]; env?: Record<string, string>; colecoes?: Record<string, Collection<any>>} = {}): Promise<AppDeTeste> {
   const { dir, limpar } = await tempDir();
-  const mailer = criarMailerFalso({ falhar: o.mailerFalha });
-  const config = configDeTeste(dir, { AUTH_RESEND_COOLDOWN_SEC: '0', ...o.env });
+  const config = configDeTeste(dir, o.env);
   const resources = o.resources ?? [notas, segredos];
-  const services = createServices(config, resources, { mailer: mailer.mailer, colecoes: o.colecoes });
+  const services = createServices(config, resources, { colecoes: o.colecoes });
   const server: Server = await new Promise((resolve) => {
     const s = createApp(config, services, resources).listen(0, () => resolve(s));
   });
@@ -217,13 +196,11 @@ export async function subirApp(o: { resources?: AnyResource[]; env?: Record<stri
     });
 
   return {
-    url, dir, mailer, config, json,
+    url, dir, config, json,
     async login(email = ADMIN) {
-      const pedido = await json('POST', '/api/auth/request-code', { email });
-      if (pedido.status !== 200) throw new Error(`request-code respondeu ${pedido.status}`);
-      const v = await json('POST', '/api/auth/verify-code', { email, codigo: mailer.codigoPara(email) });
-      if (v.status !== 200) throw new Error(`verify-code respondeu ${v.status}`);
-      return ((await v.json()) as { token: string }).token;
+      const r = await json('POST', '/api/auth/login', { email, senha: SENHA });
+      if (r.status !== 200) throw new Error(`login respondeu ${r.status}`);
+      return ((await r.json()) as { token: string }).token;
     },
     async fechar() {
       await new Promise<void>((r) => server.close(() => r()));

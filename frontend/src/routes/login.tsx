@@ -6,7 +6,7 @@ import { CheckerStrip } from "@/components/brand/Checker";
 import { Field, TextInput } from "@/components/brand/Field";
 import { Logo, Mascot } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
-import { pedirCodigo, verificarCodigo } from "@/lib/auth-client";
+import { entrar } from "@/lib/auth-client";
 import { useAdmin } from "@/store/admin-auth";
 
 export const Route = createFileRoute("/login")({
@@ -29,8 +29,7 @@ function LoginPage() {
   const admin = useAdmin();
   useEffect(() => { if (admin.status === "admin") void navigate({ to: "/admin" }); }, [admin.status, navigate]);
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -38,16 +37,11 @@ function LoginPage() {
     e.preventDefault();
     setError("");
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Informe um e-mail válido.");
-    if (sent && !/^\d{6}$/.test(code)) return setError("Digite o código de 6 dígitos.");
+    if (!password) return setError("Digite a senha.");
     setLoading(true);
     try {
-      if (!sent) {
-        await pedirCodigo(email.trim());
-        setSent(true);
-      } else {
-        await verificarCodigo(email.trim(), code);
-        return void navigate({ to: "/admin" });
-      }
+      await entrar(email.trim(), password);
+      return void navigate({ to: "/admin" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível entrar agora.");
     }
@@ -73,14 +67,13 @@ function LoginPage() {
             <h2 className="mt-6 flex items-center gap-2 text-3xl uppercase text-primary"><Lock className="h-6 w-6" /> Entrar</h2>
             <p className="mt-1 text-sm text-muted-foreground">Acesso exclusivo para a administração da loja.</p>
             <div className="mt-6 space-y-4">
-              <Field label="E-mail"><TextInput type="email" autoComplete="username" value={email} disabled={sent} onChange={(e) => setEmail(e.target.value)} /></Field>
-              {sent && <Field label="Código de 6 dígitos"><TextInput autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></Field>}
+              <Field label="E-mail"><TextInput type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Field label="Senha"><TextInput type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
             </div>
             {error && <p role="alert" className="mt-4 border-2 border-destructive px-3 py-2 text-sm font-bold text-destructive">{error}</p>}
             <button type="submit" disabled={loading} className={cn(brandButton({ size: "lg" }), "mt-6 w-full")}>
-              {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Aguarde…</> : sent ? "Entrar" : "Receber código"}
+              {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Entrando…</> : "Entrar"}
             </button>
-            {sent && <button type="button" className="mt-4 text-sm text-primary underline" onClick={() => { setSent(false); setCode(""); setError(""); }}>Trocar e-mail ou pedir outro código</button>}
           </form>
         </div>
       </div>

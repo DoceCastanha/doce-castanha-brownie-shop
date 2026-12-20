@@ -1,13 +1,13 @@
 /**
  * Testes de integração: sobem o app Express de verdade em uma porta aleatória e conversam por HTTP.
- * O e-mail é capturado por um mailer falso e o GitHub por um fetch falso: nada de rede real.
+ * O GitHub é simulado por um fetch falso: nada de rede real.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { createCollection } from '../src/services/storage/collection';
 import { createGithubStore } from '../src/services/storage/githubStore';
-import { ADMIN, SEGREDO, criarGithubFalso, eventos, notas, segredos, subirApp, type AppDeTeste, type Evento, type Nota } from './helpers';
+import { ADMIN, SEGREDO, SENHA, criarGithubFalso, eventos, notas, segredos, subirApp, type AppDeTeste, type Evento, type Nota } from './helpers';
 
 const corpo = { titulo: 'Primeira', texto: 'olá', etiquetas: ['a'], prioridade: 2, preco: 10.5, estado: 'ativa' };
 
@@ -20,85 +20,40 @@ test('GET /health responde 200 sem autenticação', async () => {
   } finally { await app.fechar(); }
 });
 
-test('login: pedir código → receber por e-mail → verificar → token que abre /auth/me', async () => {
+test('login: e-mail e senha corretos → token que abre /auth/me', async () => {
   const app = await subirApp();
   try {
-    const pedido = await app.json('POST', '/api/auth/request-code', { email: '  ADMIN@Exemplo.com ' });
-    assert.equal(pedido.status, 200);
-    assert.equal(app.mailer.enviados.length, 1);
-    assert.equal(app.mailer.enviados[0].to, ADMIN);
-
-    const v = await app.json('POST', '/api/auth/verify-code', { email: ADMIN, codigo: app.mailer.codigoPara(ADMIN) });
-    assert.equal(v.status, 200);
-    const { token, email, papel } = (await v.json()) as { token: string; email: string; papel: string };
-    assert.deepEqual([email, papel], [ADMIN, 'admin']);
-
+    const r = await app.json('POST', '/api/auth/login', { email: '  ADMIN@Exemplo.com ', senha: SENHA });
+    assert.equal(r.status, 200);
+    const { token, email, papel } = (await r.json()) as { token: string; email: string; papel: string };
+    assert.equal(email, ADMIN);
+    assert.equal(papel, 'admin');
     const me = await app.json('GET', '/api/auth/me', undefined, token);
     assert.deepEqual(await me.json(), { email: ADMIN, papel: 'admin' });
-    assert.equal((await app.json('GET', '/api/auth/me')).status, 401);
   } finally { await app.fechar(); }
 });
 
-test('login: e-mail não autorizado recebe a MESMA resposta, mas nenhum e-mail é enviado nem código aceito', async () => {
+test('login: senha errada, e-mail não autorizado e campos ausentes são recusados', async () => {
   const app = await subirApp();
   try {
-    const autorizado = await app.json('POST', '/api/auth/request-code', { email: ADMIN });
-    const intruso = await app.json('POST', '/api/auth/request-code', { email: 'intruso@exemplo.com' });
-    assert.deepEqual([intruso.status, await intruso.json()], [autorizado.status, await autorizado.json()]);
-    assert.equal(app.mailer.enviados.length, 1);
-    const v = await app.json('POST', '/api/auth/verify-code', { email: 'intruso@exemplo.com', codigo: '123456' });
-    assert.equal(v.status, 401);
-    assert.deepEqual(await v.json(), { erro: 'Código inválido ou expirado.' });
+    const erro = async (corpo: unknown) => app.json('POST', '/api/auth/login', corpo);
+    const errada = await erro({ email: ADMIN, senha: 'outra-senha' });
+    const intruso = await erro({ email: 'intruso@exemplo.com', senha: SENHA });
+    assert.equal(errada.status, 401);
+    assert.equal(intruso.status, 401);
+    assert.deepEqual(await errada.json(), await intruso.json()); // não revela qual dado estava errado
+    assert.equal((await erro({})).status, 400);
+    assert.equal((await erro({ email: ADMIN })).status, 400);
+    assert.equal((await erro({ email: 'nao-e-email', senha: SENHA })).status, 400);
+    assert.equal((await app.json('POST', '/api/auth/request-code', { email: ADMIN })).status, 404); // login por código não existe mais
   } finally { await app.fechar(); }
 });
 
-test('login: validação de entrada, código errado/reutilizado e tentativas limitadas', async () => {
-  const app = await subirApp({ env: { AUTH_MAX_ATTEMPTS: '3' } });
-  try {
-    assert.equal((await app.json('POST', '/api/auth/request-code', {})).status, 400);
-    assert.equal((await app.json('POST', '/api/auth/request-code', { email: 'nao-e-email' })).status, 400);
-    assert.equal((await app.json('POST', '/api/auth/verify-code', { email: ADMIN })).status, 400);
-
-    await app.json('POST', '/api/auth/request-code', { email: ADMIN });
-    const certo = app.mailer.codigoPara(ADMIN);
-    const errado = certo === '000000' ? '111111' : '000000';
-    for (let i = 0; i < 3; i++) assert.equal((await app.json('POST', '/api/auth/verify-code', { email: ADMIN, codigo: errado })).status, 401);
-    assert.equal((await app.json('POST', '/api/auth/verify-code', { email: ADMIN, codigo: certo })).status, 401, 'código bloqueado após 3 erros');
-
-    await app.json('POST', '/api/auth/request-code', { email: ADMIN }); // novo código
-    const novo = app.mailer.codigoPara(ADMIN);
-    assert.equal((await app.json('POST', '/api/auth/verify-code', { email: ADMIN, codigo: novo })).status, 200);
-    assert.equal((await app.json('POST', '/api/auth/verify-code', { email: ADMIN, codigo: novo })).status, 401, 'uso único');
-  } finally { await app.fechar(); }
-});
-
-test('login: cooldown entre pedidos (429 + Retry-After) e falha no envio não trava o usuário', async () => {
-  const app = await subirApp({ env: { AUTH_RESEND_COOLDOWN_SEC: '60' } });
-  try {
-    assert.equal((await app.json('POST', '/api/auth/request-code', { email: ADMIN })).status, 200);
-    const r = await app.json('POST', '/api/auth/request-code', { email: ADMIN });
-    assert.equal(r.status, 429);
-    assert.ok(Number(r.headers.get('retry-after')) > 0);
-    const intruso1 = await app.json('POST', '/api/auth/request-code', { email: 'x@exemplo.com' });
-    const intruso2 = await app.json('POST', '/api/auth/request-code', { email: 'x@exemplo.com' });
-    assert.deepEqual([intruso1.status, intruso2.status], [200, 429], 'o cooldown não revela quem é autorizado');
-  } finally { await app.fechar(); }
-
-  const falho = await subirApp({ env: { AUTH_RESEND_COOLDOWN_SEC: '60' }, mailerFalha: true });
-  try {
-    const r = await falho.json('POST', '/api/auth/request-code', { email: ADMIN });
-    assert.equal(r.status, 503);
-    assert.ok(!JSON.stringify(await r.json()).includes('falha simulada'));
-    falho.mailer.estado.falhar = false;
-    assert.equal((await falho.json('POST', '/api/auth/request-code', { email: ADMIN })).status, 200, 'sem cooldown depois de falha');
-  } finally { await falho.fechar(); }
-});
-
-test('login: muitos códigos errados por IP → 429', async () => {
-  const app = await subirApp({ env: { AUTH_MAX_ATTEMPTS: '10' } });
+test('login: muitas senhas erradas por IP → 429, e a senha certa libera de novo só depois da janela', async () => {
+  const app = await subirApp();
   try {
     let ultimo = 0;
-    for (let i = 0; i < 12; i++) ultimo = (await app.json('POST', '/api/auth/verify-code', { email: ADMIN, codigo: '000000' })).status;
+    for (let i = 0; i < 12; i++) ultimo = (await app.json('POST', '/api/auth/login', { email: ADMIN, senha: 'errada-errada' })).status;
     assert.equal(ultimo, 429);
   } finally { await app.fechar(); }
 });

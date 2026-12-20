@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { normalizarEmail } from '../utils/email';
 
@@ -12,13 +13,23 @@ export interface AuthServiceOptions {
   expiresIn: string;
   /** E-mails autorizados a entrar (já normalizados). Todos entram como `admin`. */
   adminEmails: readonly string[];
+  /** Senha única do painel (variável ADMIN_PASSWORD). */
+  adminPassword: string;
 }
 
 export function createAuthService(opts: AuthServiceOptions) {
   const autorizados = new Set(opts.adminEmails.map((e) => normalizarEmail(e)).filter((e): e is string => !!e));
 
+  const hash = (s: string) => createHash('sha256').update(s).digest();
+  const senhaEsperada = hash(opts.adminPassword);
+
   return {
-    /** Só e-mails da lista autorizada podem receber código e entrar. */
+    /** Comparação em tempo constante (compara os hashes, então o tamanho da senha não vaza). */
+    senhaConfere(senha: string): boolean {
+      return timingSafeEqual(hash(senha), senhaEsperada);
+    },
+
+    /** Só e-mails da lista autorizada podem entrar. */
     podeEntrar(email: string): boolean {
       return autorizados.has(email);
     },

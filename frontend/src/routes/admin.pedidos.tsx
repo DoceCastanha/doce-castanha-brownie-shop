@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { MessageCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { brandButton } from "@/components/brand/BrandButton";
 import type { Order } from "@/data/order";
 import { fmtDate } from "@/data/order";
-import { ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel } from "@/data/orderStatus";
+import { ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel, statusLabel } from "@/data/orderStatus";
+import { customerLink } from "@/services/customerMessage";
 import { formatPrice } from "@/data/products";
 import { chamar } from "@/lib/auth-client";
 import { buildOwnerMessage } from "@/services/orderService";
@@ -24,6 +25,15 @@ function AdminOrders() {
   const [allStep, setAllStep] = useState<0 | 1 | 2>(0);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
+  // Guarda (neste aparelho) de qual status o cliente já foi avisado.
+  const [notified, setNotified] = useState<Record<string, string>>(() => {
+    try { return JSON.parse(localStorage.getItem("dc:avisado") ?? "{}") as Record<string, string>; } catch { return {}; }
+  });
+  const markNotified = (o: Order) => setNotified((m) => {
+    const next = { ...m, [o.id]: o.status ?? "" };
+    localStorage.setItem("dc:avisado", JSON.stringify(next));
+    return next;
+  });
 
   /** Atualiza os mais recentes sem perder o histórico já carregado. */
   const refresh = useCallback(() => {
@@ -87,7 +97,13 @@ function AdminOrders() {
       {error && <p role="alert" className="font-bold text-destructive">{error}</p>}
       {list.map((o) => (
         <details key={o.id} className="border-2 border-primary bg-white p-4">
-          <summary className="cursor-pointer font-bold">#{o.numero} · {o.customer.firstName} {o.customer.lastName} · {formatPrice(o.total)} · {ORDER_STATUSES.find((s) => s.value === o.status)?.label} · {new Date(o.createdAt).toLocaleString("pt-BR")} · {paymentLabel(o.paymentStatus)}{o.pickupDate && ` · retirada ${fmtDate(o.pickupDate)}`}</summary>
+          <summary className="cursor-pointer font-bold">#{o.numero} · {o.customer.firstName} {o.customer.lastName} · {formatPrice(o.total)} · {ORDER_STATUSES.find((s) => s.value === o.status)?.label} · {new Date(o.createdAt).toLocaleString("pt-BR")} · {paymentLabel(o.paymentStatus)}{o.pickupDate && ` · retirada ${fmtDate(o.pickupDate)}`}{notified[o.id] !== o.status && <strong className="text-secondary"> · avisar cliente</strong>}</summary>
+          <div className="mt-3">
+            <a href={customerLink(o)} target="_blank" rel="noopener noreferrer" onClick={() => markNotified(o)}
+              className={brandButton({ variant: notified[o.id] === o.status ? "cream" : "brown", size: "sm" })}>
+              <MessageCircle className="h-4 w-4" /> {notified[o.id] === o.status ? "Avisar de novo" : "Avisar cliente"}: {statusLabel(o.status ?? "")}
+            </a>
+          </div>
           <pre className="my-3 whitespace-pre-wrap font-sans text-sm">{buildOwnerMessage(o).replaceAll("*", "")}</pre>
           <div className="flex flex-wrap items-center gap-4">
           <label className="text-sm font-bold">Status{" "}
