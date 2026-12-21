@@ -85,20 +85,6 @@
       "status": "esgotado",
       "options": [],
       "stock": 0
-    },
-    {
-      "id": "aca53ac6-15ca-4c40-9e20-6344377436f1",
-      "name": "Brownie tradicional",
-      "description": "teste teste teste",
-      "price": 10,
-      "categories": [
-        "classicos"
-      ],
-      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/0b65a060-458b-46ed-bf05-119719b33d28.jpg",
-      "gallery": [],
-      "status": "disponivel",
-      "options": [],
-      "stock": null
     }
   ]
 }
