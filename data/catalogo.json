@@ -85,6 +85,20 @@
       "status": "esgotado",
       "options": [],
       "stock": 0
+    },
+    {
+      "id": "2da457ac-0d5f-4323-9065-7104c1263d93",
+      "name": "Brownie tradicional",
+      "description": "TESTE - FAVOR NÃO SELECIONAR",
+      "price": 10,
+      "categories": [
+        "classicos"
+      ],
+      "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/bf533dd5-636f-40a6-831d-51774f8ad1b1.jpg",
+      "gallery": [],
+      "status": "disponivel",
+      "options": [],
+      "stock": null
     }
   ]
 }
