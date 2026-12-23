@@ -42,13 +42,13 @@
       ],
       "image": "https://mtbdxfrpsyfxlhcvkqvi.supabase.co/storage/v1/object/public/produtos/ce35c2eb-8452-48a8-a217-583f89945495.jpg",
       "gallery": [],
-      "status": "disponivel",
+      "status": "esgotado",
       "options": [
         {
           "id": "55cde5f5-89a8-4990-92f3-d9ee7ff15425",
           "name": "Nutella",
           "images": [],
-          "status": "disponivel",
+          "status": "esgotado",
           "extraPrice": 0,
           "description": ""
         },
@@ -56,7 +56,7 @@
           "id": "98e138d0-e859-465d-ad7b-0ceec826b31c",
           "name": "Brigadeiro Tradicional",
           "images": [],
-          "status": "disponivel",
+          "status": "esgotado",
           "extraPrice": 0,
           "description": ""
         },
